@@ -1,1696 +1,895 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MATHIQUE | Preview & Testing Center</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        :root {
-            --green: #244b3a;
-            --dark: #193729;
-            --sage: #dce8dc;
-            --cream: #fffef8;
-            --muted: #829087;
-            --border: #e7ece5;
-        }
-
-        body {
-            font-family: Poppins, sans-serif;
-            background: #f4f7f1;
-            color: #263b30;
-        }
-
-        .layout {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* SIDEBAR */
-
-        .sidebar {
-            width: 255px;
-            min-height: 100vh;
-            background: var(--dark);
-            color: white;
-            padding: 25px 18px;
-            display: flex;
-            flex-direction: column;
-            flex-shrink: 0;
-            transition: width .3s ease, padding .3s ease;
-            overflow: hidden;
-        }
-
-        .sidebar.collapsed {
-            width: 78px;
-            padding: 25px 12px;
-        }
-
-        .toggle {
-            width: 36px;
-            height: 36px;
-            margin: 0 0 18px auto;
-            border: 1px solid #ffffff44;
-            border-radius: 8px;
-            background: #41654f;
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-        }
-
-        .brand {
-            padding: 5px 8px 22px;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #ffffff25;
-        }
-
-        .brand img {
-            width: 185px;
-            max-width: 100%;
-            display: block;
-        }
-
-        .admin-label {
-            color: #c5d8c9;
-            font-size: 10px;
-            letter-spacing: 1.5px;
-            margin-top: 10px;
-            white-space: nowrap;
-        }
-
-        .nav-title {
-            color: #a9c0ae;
-            font-size: 10px;
-            padding: 0 12px;
-            margin-bottom: 12px;
-            white-space: nowrap;
-        }
-
-        .nav-list {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .nav-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 13px;
-            margin-bottom: 6px;
-            border-radius: 9px;
-            color: #e4eee5;
-            text-decoration: none;
-            font-size: 12px;
-            white-space: nowrap;
-            transition: .2s;
-        }
-
-        .nav-item:hover,
-        .nav-item.active {
-            background: #41654f;
-        }
-
-        .nav-icon {
-            width: 22px;
-            min-width: 22px;
-            text-align: center;
-            font-size: 17px;
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-            border-top: 1px solid #ffffff25;
-            padding-top: 15px;
-        }
-
-        .logout {
-            background: none;
-            border: 0;
-            cursor: pointer;
-            width: 100%;
-            text-align: left;
-            font-family: inherit;
-        }
-
-        .sidebar.collapsed .brand img {
-            width: 42px;
-        }
-
-        .sidebar.collapsed .admin-label,
-        .sidebar.collapsed .nav-title {
-            display: none;
-        }
-
-        .sidebar.collapsed .nav-item {
-            justify-content: center;
-            font-size: 0;
-            padding: 13px 5px;
-        }
-
-        .sidebar.collapsed .nav-icon {
-            font-size: 19px;
-        }
-
-        /* MAIN */
-
-        .main {
-            flex: 1;
-            min-width: 0;
-            padding: 30px;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 25px;
-        }
-
-        h1 {
-            color: var(--dark);
-            font-size: 24px;
-        }
-
-        .subtitle {
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 5px;
-        }
-
-        .preview-label {
-            background: #e4eee2;
-            color: #41654f;
-            border-radius: 20px;
-            padding: 8px 13px;
-            font-size: 10px;
-            font-weight: 700;
-        }
-
-        /* INTRO */
-
-        .intro {
-            background: linear-gradient(120deg, #244b3a, #52765c);
-            color: white;
-            padding: 25px;
-            border-radius: 16px;
-            margin-bottom: 22px;
-        }
-
-        .intro h2 {
-            font-size: 19px;
-            margin-bottom: 7px;
-        }
-
-        .intro p {
-            color: #e0ebe1;
-            font-size: 12px;
-            line-height: 1.7;
-        }
-
-        /* TABS */
-
-        .tabs {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-
-        .tab {
-            border: 1px solid var(--border);
-            background: var(--cream);
-            color: var(--green);
-            border-radius: 9px;
-            padding: 10px 15px;
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .tab.active {
-            background: var(--green);
-            color: white;
-        }
-
-        /* PANEL */
-
-        .panel {
-            background: var(--cream);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 22px;
-            min-height: 250px;
-        }
-
-        .panel h2 {
-            font-size: 16px;
-            color: var(--dark);
-            margin-bottom: 6px;
-        }
-
-        .panel-description {
-            color: var(--muted);
-            font-size: 11px;
-            margin-bottom: 18px;
-        }
-
-        .search {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            font-family: inherit;
-            font-size: 12px;
-            margin-bottom: 16px;
-            outline-color: var(--green);
-        }
-
-        /* RECORDS */
-
-        .records {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 13px;
-        }
-
-        .record {
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            padding: 16px;
-            background: white;
-        }
-
-        .record h3 {
-            font-size: 13px;
-            color: var(--green);
-            margin-bottom: 7px;
-        }
-
-        .record p {
-            font-size: 11px;
-            color: var(--muted);
-            line-height: 1.7;
-            overflow-wrap: anywhere;
-        }
-
-        .record button,
-        .record a {
-            display: inline-block;
-            margin-top: 12px;
-            padding: 8px 12px;
-            background: var(--green);
-            border: 0;
-            border-radius: 7px;
-            color: white;
-            font-family: inherit;
-            font-size: 10px;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .record a.secondary {
-            background: #e8eee7;
-            color: var(--green);
-            margin-left: 5px;
-        }
-
-        .status {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 15px;
-            background: #edf1e9;
-            color: #41654f;
-            font-size: 9px;
-            margin-top: 8px;
-        }
-
-        .empty {
-            text-align: center;
-            color: var(--muted);
-            font-size: 12px;
-            padding: 35px 10px;
-            grid-column: 1 / -1;
-        }
-
-        /* DETAILS */
-
-        .details {
-            display: none;
-            margin-top: 20px;
-            padding: 18px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: #f8faf6;
-        }
-
-        .details h3 {
-            font-size: 14px;
-            color: var(--green);
-            margin-bottom: 10px;
-        }
-
-        .details p {
-            font-size: 11px;
-            line-height: 1.8;
-            overflow-wrap: anywhere;
-        }
-
-        .back-button {
-            margin-bottom: 15px;
-            border: 0;
-            background: transparent;
-            color: var(--green);
-            font-family: inherit;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .question-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 16px;
-            margin-top: 13px;
-        }
-
-        .question-title {
-            font-weight: 700;
-            color: var(--green);
-            margin-bottom: 12px;
-            font-size: 12px;
-        }
-
-        .choice {
-            font-size: 12px;
-            padding: 8px 10px;
-            margin: 5px 0;
-            background: #f4f7f1;
-            border-radius: 6px;
-        }
-
-        /* PRACTICE TEST */
-
-        .practice-heading {
-            margin-top: 25px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border);
-        }
-
-        .practice-heading p {
-            color: var(--muted);
-            margin-top: 5px;
-        }
-
-        .practice-instructions {
-            background: #edf3e9;
-            border-radius: 9px;
-            padding: 12px;
-            margin: 14px 0;
-            color: #526b58;
-            font-size: 11px;
-            line-height: 1.7;
-        }
-
-        .answer-option {
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
-            padding: 10px;
-            margin-top: 7px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: #fbfcf9;
-            cursor: pointer;
-            font-size: 11px;
-            line-height: 1.6;
-        }
-
-        .answer-option:hover {
-            background: #edf3e9;
-        }
-
-        .answer-option input {
-            margin-top: 3px;
-            accent-color: var(--green);
-            flex-shrink: 0;
-        }
-
-        .submit-practice,
-        .retake-button {
-            border: 0;
-            border-radius: 8px;
-            background: var(--green);
-            color: white;
-            padding: 12px 17px;
-            margin-top: 18px;
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .submit-practice:disabled {
-            opacity: .6;
-            cursor: not-allowed;
-        }
-
-        .result-summary {
-            margin-top: 22px;
-            padding: 18px;
-            background: #edf3e9;
-            border: 1px solid #dce8dc;
-            border-radius: 10px;
-        }
-
-        .result-summary h3 {
-            margin-bottom: 8px;
-        }
-
-        .score-number {
-            color: var(--green);
-            font-size: 26px;
-            font-weight: 700;
-            margin: 8px 0;
-        }
-
-        .result-item {
-            padding: 13px;
-            border-radius: 9px;
-            background: white;
-            border: 1px solid var(--border);
-            margin-top: 10px;
-            font-size: 11px;
-            line-height: 1.8;
-        }
-
-        .result-correct {
-            border-left: 4px solid #4d8b59;
-        }
-
-        .result-wrong {
-            border-left: 4px solid #bd765e;
-        }
-
-        .result-status {
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .result-correct .result-status {
-            color: #397449;
-        }
-
-        .result-wrong .result-status {
-            color: #a65c45;
-        }
-
-        .notice {
-            margin-top: 18px;
-            padding: 14px;
-            background: #f0f4eb;
-            border-radius: 10px;
-            color: #617265;
-            font-size: 11px;
-            line-height: 1.7;
-        }
-
-        /* MOBILE */
-
-        @media(max-width: 800px) {
-            .sidebar {
-                width: 210px;
-            }
-
-            .sidebar.collapsed {
-                width: 70px;
-            }
-
-            .main {
-                padding: 20px;
-            }
-        }
-
-        @media(max-width: 650px) {
-            .layout {
-                flex-direction: column;
-            }
-
-            .sidebar,
-            .sidebar.collapsed {
-                width: 100%;
-                min-height: auto;
-                padding: 12px 15px;
-            }
-
-            .sidebar .toggle {
-                margin: 0 0 12px auto;
-            }
-
-            .sidebar.collapsed .brand,
-            .sidebar.collapsed .nav-list,
-            .sidebar.collapsed .nav-title,
-            .sidebar.collapsed .sidebar-bottom {
-                display: none;
-            }
-
-            .sidebar.collapsed .toggle {
-                margin: 0 0 0 auto;
-            }
-
-            .nav-list {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .sidebar.collapsed .nav-item {
-                display: none;
-            }
-
-            .main {
-                padding: 18px 14px;
-            }
-
-            .topbar {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .records {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATHIQUE | Preview & Testing Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--green:#244b3a;--dark:#193729;--sage:#dce8dc;
+--cream:#fffef8;--muted:#829087;--border:#e7ece5;
+}
+body{font-family:Poppins,sans-serif;background:#f4f7f1;color:#263b30}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+width:255px;min-height:100vh;background:var(--dark);color:white;
+padding:25px 18px;display:flex;flex-direction:column;
+flex-shrink:0;transition:.3s;overflow:hidden
+}
+.sidebar.collapsed{width:78px;padding:25px 12px}
+.toggle{
+width:36px;height:36px;margin:0 0 18px auto;
+border:1px solid #ffffff44;border-radius:8px;
+background:#41654f;color:white;font-size:20px;cursor:pointer
+}
+.brand{padding:5px 8px 22px;margin-bottom:20px;border-bottom:1px solid #ffffff25}
+.brand img{width:185px;max-width:100%;display:block}
+.admin-label{color:#c5d8c9;font-size:10px;letter-spacing:1.5px;margin-top:10px;white-space:nowrap}
+.nav-title{color:#a9c0ae;font-size:10px;padding:0 12px;margin-bottom:12px;white-space:nowrap}
+.nav-list{display:flex;flex-direction:column}
+.nav-item{
+display:flex;align-items:center;gap:12px;padding:13px;margin-bottom:6px;
+border-radius:9px;color:#e4eee5;text-decoration:none;font-size:12px;
+white-space:nowrap;transition:.2s
+}
+.nav-item:hover,.nav-item.active{background:#41654f}
+.nav-icon{width:22px;min-width:22px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff25;padding-top:15px}
+.logout{background:none;border:0;cursor:pointer;width:100%;text-align:left;font-family:inherit}
+.sidebar.collapsed .brand img{width:42px}
+.sidebar.collapsed .admin-label,.sidebar.collapsed .nav-title{display:none}
+.sidebar.collapsed .nav-item{justify-content:center;font-size:0;padding:13px 5px}
+.sidebar.collapsed .nav-icon{font-size:19px}
+.main{flex:1;min-width:0;padding:30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+h1{color:var(--dark);font-size:24px}
+.subtitle{color:var(--muted);font-size:12px;margin-top:5px}
+.preview-label{background:#e4eee2;color:#41654f;border-radius:20px;padding:8px 13px;font-size:10px;font-weight:700}
+.intro{background:linear-gradient(120deg,#244b3a,#52765c);color:white;padding:25px;border-radius:16px;margin-bottom:22px}
+.intro h2{font-size:19px;margin-bottom:7px}
+.intro p{color:#e0ebe1;font-size:12px;line-height:1.7}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.tab{border:1px solid var(--border);background:var(--cream);color:var(--green);border-radius:9px;padding:10px 15px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.tab.active{background:var(--green);color:white}
+.panel{background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:22px;min-height:250px}
+.panel h2{font-size:16px;color:var(--dark);margin-bottom:6px}
+.panel-description{color:var(--muted);font-size:11px;margin-bottom:18px}
+.search,.field{
+width:100%;padding:12px 14px;border:1px solid var(--border);
+border-radius:9px;font-family:inherit;font-size:12px;margin-bottom:13px;outline-color:var(--green)
+}
+.records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.record{border:1px solid var(--border);border-radius:11px;padding:16px;background:white}
+.record h3{font-size:13px;color:var(--green);margin-bottom:7px}
+.record p{font-size:11px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.record button,.record a,.action-button{
+display:inline-block;margin-top:12px;padding:9px 13px;background:var(--green);
+border:0;border-radius:7px;color:white;font-family:inherit;font-size:10px;
+text-decoration:none;cursor:pointer
+}
+.record a.secondary{background:#e8eee7;color:var(--green);margin-left:5px}
+.status{display:inline-block;padding:4px 8px;border-radius:15px;background:#edf1e9;color:#41654f;font-size:9px;margin-top:8px}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:35px 10px;grid-column:1/-1}
+.details{display:none;margin-top:20px;padding:18px;border:1px solid var(--border);border-radius:10px;background:#f8faf6}
+.details h3{font-size:14px;color:var(--green);margin-bottom:10px}
+.details p{font-size:11px;line-height:1.8;overflow-wrap:anywhere}
+.back-button{margin-bottom:15px;border:0;background:transparent;color:var(--green);font-family:inherit;font-weight:600;cursor:pointer}
+.question-card{background:white;border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:13px}
+.question-title{font-weight:700;color:var(--green);margin-bottom:12px;font-size:12px}
+.choice{font-size:12px;padding:8px 10px;margin:5px 0;background:#f4f7f1;border-radius:6px}
+.practice-heading{margin-top:25px;padding-top:20px;border-top:1px solid var(--border)}
+.practice-heading p{color:var(--muted);margin-top:5px;font-size:11px}
+.practice-instructions{background:#edf3e9;border-radius:9px;padding:12px;margin:14px 0;color:#526b58;font-size:11px;line-height:1.7}
+.answer-option{display:flex;align-items:flex-start;gap:9px;padding:10px;margin-top:7px;border:1px solid var(--border);border-radius:8px;background:#fbfcf9;cursor:pointer;font-size:11px;line-height:1.6}
+.answer-option:hover{background:#edf3e9}
+.answer-option input{margin-top:3px;accent-color:var(--green);flex-shrink:0}
+.submit-practice,.retake-button{border:0;border-radius:8px;background:var(--green);color:white;padding:12px 17px;margin-top:18px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.submit-practice:disabled{opacity:.6;cursor:not-allowed}
+.result-summary{margin-top:22px;padding:18px;background:#edf3e9;border:1px solid #dce8dc;border-radius:10px}
+.result-summary h3{margin-bottom:8px}
+.score-number{color:var(--green);font-size:26px;font-weight:700;margin:8px 0}
+.result-item{padding:13px;border-radius:9px;background:white;border:1px solid var(--border);margin-top:10px;font-size:11px;line-height:1.8}
+.result-correct{border-left:4px solid #4d8b59}
+.result-wrong{border-left:4px solid #bd765e}
+.result-status{font-weight:700;margin-bottom:5px}
+.result-correct .result-status{color:#397449}
+.result-wrong .result-status{color:#a65c45}
+.notice{margin-top:18px;padding:14px;background:#f0f4eb;border-radius:10px;color:#617265;font-size:11px;line-height:1.7}
+.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.test-card{background:white;border:1px solid var(--border);border-radius:10px;padding:15px}
+.test-card h3{font-size:12px;color:var(--green);margin-bottom:7px}
+.test-card p{font-size:10px;color:var(--muted);line-height:1.7}
+.test-badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:9px;font-weight:700;margin-top:10px;background:#edf1e9;color:#526b58}
+.test-badge.pass{background:#e2f2e4;color:#28733a}
+.test-badge.fail{background:#f9e7e2;color:#a34835}
+.test-badge.pending{background:#f2eee0;color:#8a7136}
+.form-box{max-width:650px}
+.form-box label{display:block;font-size:11px;font-weight:600;margin:10px 0 6px;color:var(--green)}
+.form-box .field{margin-bottom:5px}
+.form-result{font-size:11px;margin-top:15px;line-height:1.8}
+.summary-count{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.summary-count div{background:white;border:1px solid var(--border);padding:13px 16px;border-radius:9px;min-width:100px}
+.summary-count strong{display:block;font-size:20px;color:var(--green)}
+.summary-count span{font-size:10px;color:var(--muted)}
+@media(max-width:800px){.sidebar{width:210px}.sidebar.collapsed{width:70px}.main{padding:20px}}
+@media(max-width:650px){
+.layout{flex-direction:column}
+.sidebar,.sidebar.collapsed{width:100%;min-height:auto;padding:12px 15px}
+.sidebar .toggle{margin:0 0 12px auto}
+.sidebar.collapsed .brand,.sidebar.collapsed .nav-list,.sidebar.collapsed .nav-title,.sidebar.collapsed .sidebar-bottom{display:none}
+.sidebar.collapsed .toggle{margin:0 0 0 auto}
+.nav-list{display:grid;grid-template-columns:1fr 1fr}
+.sidebar.collapsed .nav-item{display:none}
+.main{padding:18px 14px}
+.topbar{align-items:flex-start;flex-direction:column}
+.records,.test-grid{grid-template-columns:1fr}
+}
+</style>
 </head>
 
 <body>
-
 <div class="layout" id="app" style="display:none">
+<aside class="sidebar" id="sidebar">
+<button class="toggle" id="toggle" type="button" aria-label="Toggle sidebar" aria-expanded="true">☰</button>
+<div class="brand">
+<img src="../assets/images/mathique-full-logo.png" alt="MATHIQUE">
+<div class="admin-label">ADMINISTRATOR PORTAL</div>
+</div>
+<div class="nav-title">MAIN MENU</div>
+<nav class="nav-list">
+<a class="nav-item" href="dashboard.html"><span class="nav-icon">⌂</span>Dashboard</a>
+<a class="nav-item" href="users.html"><span class="nav-icon">♙</span>User Management</a>
+<a class="nav-item" href="modules.html"><span class="nav-icon">▤</span>Learning Modules</a>
+<a class="nav-item" href="lessons.html"><span class="nav-icon">▧</span>Lessons</a>
+<a class="nav-item" href="mock-tests.html"><span class="nav-icon">✎</span>Mock Tests</a>
+<a class="nav-item" href="videos.html"><span class="nav-icon">▷</span>Video Tutorials</a>
+<a class="nav-item" href="submissions.html"><span class="nav-icon">▣</span>Submissions</a>
+<a class="nav-item active" href="preview.html"><span class="nav-icon">◉</span>Preview & Testing</a>
+<a class="nav-item" href="profile.html"><span class="nav-icon">♙</span>My Profile</a>
+</nav>
+<div class="sidebar-bottom">
+<button class="nav-item logout" id="logout" type="button"><span class="nav-icon">↪</span>Log Out</button>
+</div>
+</aside>
 
-    <aside class="sidebar" id="sidebar">
+<main class="main">
+<header class="topbar">
+<div>
+<h1>Preview & Testing Center</h1>
+<p class="subtitle">Preview MATHIQUE content and check available system functions.</p>
+</div>
+<span class="preview-label">ADMIN PREVIEW MODE</span>
+</header>
 
-        <button
-            class="toggle"
-            id="toggle"
-            type="button"
-            aria-label="Toggle sidebar"
-            aria-expanded="true"
-        >☰</button>
+<section class="intro">
+<h2>Welcome to the Preview & Testing Center!</h2>
+<p>Review learning content, test mock tests in practice mode, inspect submission records, simulate teacher workflows, and check database access. Practice results are not saved as student scores.</p>
+</section>
 
-        <div class="brand">
-            <img src="../assets/images/mathique-full-logo.png" alt="MATHIQUE">
-            <div class="admin-label">ADMINISTRATOR PORTAL</div>
-        </div>
+<div class="tabs">
+<button class="tab active" data-tab="modules">Learning Modules</button>
+<button class="tab" data-tab="lessons">Lessons</button>
+<button class="tab" data-tab="tests">Mock Tests</button>
+<button class="tab" data-tab="videos">Video Tutorials</button>
+<button class="tab" data-tab="submissions">Submissions</button>
+<button class="tab" data-tab="teacher">Teacher Simulator</button>
+<button class="tab" data-tab="system">System Tests</button>
+</div>
 
-        <div class="nav-title">MAIN MENU</div>
+<section class="panel">
+<h2 id="panelTitle">Learning Modules</h2>
+<p class="panel-description" id="panelDescription">Browse modules created by teachers.</p>
+<input class="search" id="search" type="search" placeholder="Search records...">
+<div class="records" id="records"><div class="empty">Loading records...</div></div>
+<div class="details" id="details">
+<button class="back-button" id="back" type="button">← Back to records</button>
+<div id="detailContent"></div>
+</div>
+<div id="specialPanel" style="display:none"></div>
+</section>
 
-        <nav class="nav-list">
-
-            <a class="nav-item" href="dashboard.html">
-                <span class="nav-icon">⌂</span>Dashboard
-            </a>
-
-            <a class="nav-item" href="users.html">
-                <span class="nav-icon">♙</span>User Management
-            </a>
-
-            <a class="nav-item" href="modules.html">
-                <span class="nav-icon">▤</span>Learning Modules
-            </a>
-
-            <a class="nav-item" href="lessons.html">
-                <span class="nav-icon">▧</span>Lessons
-            </a>
-
-            <a class="nav-item" href="mock-tests.html">
-                <span class="nav-icon">✎</span>Mock Tests
-            </a>
-
-            <a class="nav-item" href="videos.html">
-                <span class="nav-icon">▷</span>Video Tutorials
-            </a>
-
-            <a class="nav-item" href="submissions.html">
-                <span class="nav-icon">▣</span>Submissions
-            </a>
-
-            <a class="nav-item active" href="preview.html">
-                <span class="nav-icon">◉</span>Preview & Testing
-            </a>
-
-            <a class="nav-item" href="profile.html">
-                <span class="nav-icon">♙</span>My Profile
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-            <button class="nav-item logout" id="logout" type="button">
-                <span class="nav-icon">↪</span>Log Out
-            </button>
-        </div>
-
-    </aside>
-
-    <main class="main">
-
-        <header class="topbar">
-
-            <div>
-                <h1>Preview & Testing Center</h1>
-                <p class="subtitle">
-                    Preview MATHIQUE content and test available links.
-                </p>
-            </div>
-
-            <span class="preview-label">ADMIN PREVIEW MODE</span>
-
-        </header>
-
-        <section class="intro">
-            <h2>Welcome to the Preview & Testing Center!</h2>
-            <p>
-                Review learning modules, lessons, mock tests, and video tutorials.
-                You can also take mock tests in practice mode without recording
-                student scores or changing original teacher content.
-            </p>
-        </section>
-
-        <div class="tabs">
-
-            <button class="tab active" data-tab="modules">
-                Learning Modules
-            </button>
-
-            <button class="tab" data-tab="lessons">
-                Lessons
-            </button>
-
-            <button class="tab" data-tab="tests">
-                Mock Tests
-            </button>
-
-            <button class="tab" data-tab="videos">
-                Video Tutorials
-            </button>
-
-        </div>
-
-        <section class="panel">
-
-            <h2 id="panelTitle">Learning Modules</h2>
-
-            <p class="panel-description" id="panelDescription">
-                Browse modules created by teachers.
-            </p>
-
-            <input
-                class="search"
-                id="search"
-                type="search"
-                placeholder="Search records..."
-            >
-
-            <div class="records" id="records">
-                <div class="empty">Loading records...</div>
-            </div>
-
-            <div class="details" id="details">
-
-                <button class="back-button" id="back" type="button">
-                    ← Back to records
-                </button>
-
-                <div id="detailContent"></div>
-
-            </div>
-
-        </section>
-
-        <div class="notice">
-            <strong>Preview safety:</strong>
-            Practice test scores are temporary and are not saved as student scores.
-            Answer checking is handled securely by the database function.
-        </div>
-
-    </main>
-
+<div class="notice">
+<strong>Preview safety:</strong>
+Admin preview does not create or edit teacher content. Student submissions remain private. Practice test results are temporary and are not saved as official student scores.
+</div>
+</main>
 </div>
 
 <script type="module">
-
-    import { supabase } from '../js/supabase.js';
-
-    const app = document.getElementById('app');
-    const sidebar = document.getElementById('sidebar');
-
-    const recordsBox = document.getElementById('records');
-    const details = document.getElementById('details');
-    const detailContent = document.getElementById('detailContent');
-    const search = document.getElementById('search');
-
-    let activeTab = 'modules';
-    let allRecords = [];
-    let modules = [];
-    let lessons = [];
-    let tests = [];
-    let videos = [];
-
-    let selectedRecord = null;
-    let requestNumber = 0;
-
-    const config = {
-
-        modules: {
-            table: 'modules',
-            title: 'Learning Modules',
-            description: 'Browse modules created by teachers.'
-        },
-
-        lessons: {
-            table: 'lessons',
-            title: 'Lessons',
-            description: 'Browse lessons stored in the learning system.'
-        },
-
-        tests: {
-            table: 'mock_tests',
-            title: 'Mock Tests',
-            description: 'Browse available mock test records.'
-        },
-
-        videos: {
-            table: 'video_tutorials',
-            title: 'Video Tutorials',
-            description: 'Open and test saved video tutorial links.'
-        }
-
-    };
-
-    function getTitle(item) {
-        return item.title || item.name || 'Untitled record';
-    }
-
-    function getDescription(item) {
-        return item.description ||
-            item.content ||
-            item.instructions ||
-            'No description available.';
-    }
-
-    function showEmpty(message) {
-
-        recordsBox.innerHTML = '';
-
-        const empty = document.createElement('div');
-        empty.className = 'empty';
-        empty.textContent = message;
-
-        recordsBox.append(empty);
-
-    }
-
-    function renderRecords(list) {
-
-        recordsBox.innerHTML = '';
-        details.style.display = 'none';
-        recordsBox.style.display = 'grid';
-
-        if (!list.length) {
-            showEmpty('No records found.');
-            return;
-        }
-
-        list.forEach(item => {
-
-            const card = document.createElement('article');
-            card.className = 'record';
-
-            const title = document.createElement('h3');
-            title.textContent = getTitle(item);
-
-            const description = document.createElement('p');
-            description.textContent = getDescription(item);
-
-            const status = document.createElement('span');
-            status.className = 'status';
-
-            if (typeof item.is_published === 'boolean') {
-                status.textContent = item.is_published
-                    ? 'Published'
-                    : 'Unpublished';
-            } else {
-                status.textContent = item.status || 'Record available';
-            }
-
-            const view = document.createElement('button');
-            view.type = 'button';
-            view.textContent = 'View Details';
-
-            view.addEventListener('click', () => {
-                showDetails(item);
-            });
-
-            card.append(
-                title,
-                description,
-                status,
-                document.createElement('br'),
-                view
-            );
-
-            if (activeTab === 'videos' && item.video_url) {
-
-                try {
-
-                    const parsed = new URL(item.video_url);
-
-                    if (
-                        parsed.protocol === 'https:' ||
-                        parsed.protocol === 'http:'
-                    ) {
-
-                        const link = document.createElement('a');
-
-                        link.className = 'secondary';
-                        link.href = parsed.href;
-                        link.target = '_blank';
-                        link.rel = 'noopener noreferrer';
-                        link.textContent = 'Test Link ↗';
-
-                        card.append(link);
-                    }
-
-                } catch {
-
-                    const invalid = document.createElement('p');
-                    invalid.textContent = 'Invalid video URL.';
-                    card.append(invalid);
-
-                }
-
-            }
-
-            recordsBox.append(card);
-
-        });
-
-    }
-
-    function addDetailField(label, value) {
-
-        if (
-            value === null ||
-            value === undefined ||
-            value === ''
-        ) return;
-
-        const p = document.createElement('p');
-
-        const strong = document.createElement('strong');
-        strong.textContent = label + ': ';
-
-        p.append(
-            strong,
-            document.createTextNode(String(value))
-        );
-
-        detailContent.append(p);
-
-    }
-
-    /* PRACTICE TEST RESULT DISPLAY */
-
-    function getChoiceText(question, answer) {
-
-        if (!answer) return 'Not answered';
-
-        const normalized = String(answer).trim().toUpperCase();
-
-        const choices = {
-            A: question.option_a,
-            B: question.option_b,
-            C: question.option_c,
-            D: question.option_d
-        };
-
-        if (choices[normalized]) {
-            return `${normalized}. ${choices[normalized]}`;
-        }
-
-        return String(answer);
-
-    }
-
-    function displayPracticeResults(result, questions) {
-
-        const summary = document.createElement('div');
-        summary.className = 'result-summary';
-
-        const heading = document.createElement('h3');
-        heading.textContent = 'Practice Test Results';
-
-        const score = document.createElement('div');
-        score.className = 'score-number';
-
-        const scoreValue = Number(result.score) || 0;
-        const totalValue = Number(result.total_questions) || questions.length;
-
-        score.textContent = `${scoreValue} / ${totalValue}`;
-
-        const description = document.createElement('p');
-        description.textContent =
-            `You got ${scoreValue} out of ${totalValue} questions correct.`;
-
-        summary.append(heading, score, description);
-        detailContent.append(summary);
-
-        const resultMap = new Map(
-            (result.results || []).map(item => [
-                String(item.question_id),
-                item
-            ])
-        );
-
-        questions.forEach((question, index) => {
-
-            const answerResult = resultMap.get(String(question.id));
-
-            const card = document.createElement('div');
-            card.className = 'result-item';
-
-            const isCorrect = answerResult?.is_correct === true;
-
-            card.classList.add(
-                isCorrect ? 'result-correct' : 'result-wrong'
-            );
-
-            const status = document.createElement('p');
-            status.className = 'result-status';
-            status.textContent = isCorrect
-                ? '✓ Correct'
-                : '✗ Incorrect';
-
-            const questionText = document.createElement('p');
-            questionText.textContent =
-                `Question ${index + 1}: ${question.question_text || ''}`;
-
-            const submitted = document.createElement('p');
-            submitted.textContent =
-                'Your answer: ' +
-                getChoiceText(question, answerResult?.submitted_answer);
-
-            const correct = document.createElement('p');
-            correct.textContent =
-                'Correct answer: ' +
-                getChoiceText(question, answerResult?.correct_answer);
-
-            card.append(status, questionText, submitted, correct);
-
-            if (answerResult?.explanation) {
-
-                const explanation = document.createElement('p');
-                explanation.style.marginTop = '7px';
-                explanation.textContent =
-                    'Explanation: ' + answerResult.explanation;
-
-                card.append(explanation);
-
-            }
-
-            detailContent.append(card);
-
-        });
-
-        const retake = document.createElement('button');
-        retake.type = 'button';
-        retake.className = 'retake-button';
-        retake.textContent = 'Retake Practice Test';
-
-        retake.addEventListener('click', () => {
-
-            const form = detailContent.querySelector('#practiceForm');
-
-            if (form) {
-                form.reset();
-            }
-
-            summary.remove();
-
-            detailContent
-                .querySelectorAll('.result-item')
-                .forEach(item => item.remove());
-
-            retake.remove();
-
-            const submitButton =
-                detailContent.querySelector('.submit-practice');
-
-            if (submitButton) {
-                submitButton.disabled = false;
-                submitButton.textContent = 'Submit Practice Test';
-            }
-
-            const resultNotice =
-                detailContent.querySelector('.practice-result-notice');
-
-            if (resultNotice) resultNotice.remove();
-
-        });
-
-        detailContent.append(retake);
-
-    }
-
-    /* PRACTICE TEST FORM */
-
-    function createPracticeForm(questions, testId) {
-
-        const section = document.createElement('section');
-        section.className = 'practice-heading';
-
-        const heading = document.createElement('h3');
-        heading.textContent = 'Practice Test Mode';
-
-        const description = document.createElement('p');
-        description.textContent =
-            'Answer the questions below, then submit to check your answers.';
-
-        const instructions = document.createElement('div');
-        instructions.className = 'practice-instructions';
-        instructions.textContent =
-            'This is an administrator practice session. Your result will not be saved to student scores.';
-
-        const form = document.createElement('form');
-        form.id = 'practiceForm';
-
-        questions.forEach((question, index) => {
-
-            const card = document.createElement('div');
-            card.className = 'question-card';
-
-            const questionTitle = document.createElement('p');
-            questionTitle.className = 'question-title';
-            questionTitle.textContent =
-                `Question ${index + 1}: ${question.question_text || ''}`;
-
-            card.append(questionTitle);
-
-            const choices = [
-                ['A', question.option_a],
-                ['B', question.option_b],
-                ['C', question.option_c],
-                ['D', question.option_d]
-            ];
-
-            choices.forEach(([letter, value]) => {
-
-                if (!value) return;
-
-                const label = document.createElement('label');
-                label.className = 'answer-option';
-
-                const radio = document.createElement('input');
-                radio.type = 'radio';
-                radio.name = `question_${question.id}`;
-                radio.value = letter;
-
-                const text = document.createElement('span');
-                text.textContent = `${letter}. ${value}`;
-
-                label.append(radio, text);
-                card.append(label);
-
-            });
-
-            form.append(card);
-
-        });
-
-        const submit = document.createElement('button');
-        submit.type = 'submit';
-        submit.className = 'submit-practice';
-        submit.textContent = 'Submit Practice Test';
-
-        form.append(submit);
-
-        const notice = document.createElement('p');
-        notice.className = 'practice-result-notice';
-        notice.style.marginTop = '10px';
-        notice.style.color = '#829087';
-        notice.style.fontSize = '10px';
-
-        form.addEventListener('submit', async event => {
-
-            event.preventDefault();
-
-            if (submit.disabled) return;
-
-            const answerMap = {};
-
-            questions.forEach(question => {
-
-                const selected = form.querySelector(
-                    `input[name="question_${question.id}"]:checked`
-                );
-
-                if (selected) {
-                    answerMap[question.id] = selected.value;
-                }
-
-            });
-
-            const answeredCount = Object.keys(answerMap).length;
-
-            const confirmed = confirm(
-                `You answered ${answeredCount} out of ${questions.length} questions. Submit your practice test?`
-            );
-
-            if (!confirmed) return;
-
-            submit.disabled = true;
-            submit.textContent = 'Checking Answers...';
-            notice.textContent = '';
-
-            try {
-
-                const { data, error } = await supabase.rpc(
-                    'admin_grade_practice_test',
-                    {
-                        p_test_id: testId,
-                        p_answers: answerMap
-                    }
-                );
-
-                if (error) throw error;
-
-                if (!data || typeof data !== 'object') {
-                    throw new Error('The grading function returned an invalid result.');
-                }
-
-                form.querySelectorAll('input').forEach(input => {
-                    input.disabled = true;
-                });
-
-                displayPracticeResults(data, questions);
-
-                submit.textContent = 'Practice Test Submitted';
-
-                notice.textContent =
-                    'Practice result displayed. No student score was recorded.';
-
-            } catch (error) {
-
-                console.error('Practice grading error:', error);
-
-                notice.textContent =
-                    error.message ||
-                    'Unable to check your answers. Please try again.';
-
-                submit.disabled = false;
-                submit.textContent = 'Submit Practice Test';
-
-            }
-
-        });
-
-        section.append(
-            heading,
-            description,
-            instructions,
-            form,
-            notice
-        );
-
-        detailContent.append(section);
-
-    }
-
-    /* ACTUAL DETAILS AND QUESTIONS */
-
-    async function showDetails(item) {
-
-        selectedRecord = item;
-
-        const currentRequest = ++requestNumber;
-
-        recordsBox.style.display = 'none';
-        details.style.display = 'block';
-        detailContent.innerHTML = '';
-
-        const heading = document.createElement('h3');
-        heading.textContent = getTitle(item);
-        detailContent.append(heading);
-
-        addDetailField('Description', item.description);
-
-        addDetailField(
-            'Published',
-            typeof item.is_published === 'boolean'
-                ? (item.is_published ? 'Yes' : 'No')
-                : null
-        );
-
-        addDetailField('Status', item.status);
-        addDetailField('Video URL', item.video_url);
-        addDetailField('Created At', item.created_at);
-
-        /* MODULE LESSONS */
-
-        if (activeTab === 'modules') {
-
-            const relatedLessons = lessons.filter(
-                lesson => lesson.module_id === item.id
-            );
-
-            const lessonHeading = document.createElement('h3');
-            lessonHeading.style.marginTop = '20px';
-            lessonHeading.textContent =
-                `Lessons in this module (${relatedLessons.length})`;
-
-            detailContent.append(lessonHeading);
-
-            if (relatedLessons.length) {
-
-                relatedLessons.forEach(lesson => {
-
-                    const p = document.createElement('p');
-                    p.textContent = '• ' + getTitle(lesson);
-
-                    detailContent.append(p);
-
-                });
-
-            } else {
-
-                const p = document.createElement('p');
-                p.textContent =
-                    'No related lessons were found using module_id.';
-
-                detailContent.append(p);
-
-            }
-
-        }
-
-        /* MOCK TEST QUESTIONS AND PRACTICE MODE */
-
-        if (activeTab === 'tests') {
-
-            const questionHeading = document.createElement('h3');
-            questionHeading.style.marginTop = '22px';
-            questionHeading.textContent = 'Mock Test Questions';
-
-            detailContent.append(questionHeading);
-
-            const loadingText = document.createElement('p');
-            loadingText.textContent = 'Loading questions...';
-
-            detailContent.append(loadingText);
-
-            const { data: questions, error } = await supabase
-                .from('mock_test_questions')
-                .select(`
-                    id,
-                    question_text,
-                    option_a,
-                    option_b,
-                    option_c,
-                    option_d,
-                    position
-                `)
-                .eq('test_id', item.id)
-                .order('position', { ascending: true });
-
-            if (currentRequest !== requestNumber) return;
-
-            loadingText.remove();
-
-            if (error) {
-
-                console.error('Question loading error:', error);
-
-                const errorText = document.createElement('p');
-                errorText.textContent =
-                    'Unable to load questions. Please check Admin SELECT permissions.';
-
-                detailContent.append(errorText);
-                return;
-
-            }
-
-            if (!questions || questions.length === 0) {
-
-                const emptyText = document.createElement('p');
-                emptyText.textContent =
-                    'No questions have been added to this mock test yet.';
-
-                detailContent.append(emptyText);
-                return;
-
-            }
-
-            questions.forEach((question, index) => {
-
-                const card = document.createElement('div');
-                card.className = 'question-card';
-
-                const questionTitle = document.createElement('p');
-                questionTitle.className = 'question-title';
-
-                questionTitle.textContent =
-                    `Question ${index + 1}: ${question.question_text || ''}`;
-
-                card.append(questionTitle);
-
-                const choices = [
-                    ['A', question.option_a],
-                    ['B', question.option_b],
-                    ['C', question.option_c],
-                    ['D', question.option_d]
-                ];
-
-                choices.forEach(([letter, value]) => {
-
-                    if (!value) return;
-
-                    const choice = document.createElement('p');
-                    choice.className = 'choice';
-                    choice.textContent = `${letter}. ${value}`;
-
-                    card.append(choice);
-
-                });
-
-                detailContent.append(card);
-
-            });
-
-            const total = document.createElement('p');
-
-            total.style.cssText =
-                'margin-top:15px;font-weight:700;color:#244b3a;';
-
-            total.textContent =
-                `Total Questions: ${questions.length}`;
-
-            detailContent.append(total);
-
-            createPracticeForm(questions, item.id);
-
-        }
-
-        /* VIDEO PREVIEW */
-
-        if (activeTab === 'videos' && item.video_url) {
-
-            const linkHeading = document.createElement('h3');
-            linkHeading.style.marginTop = '18px';
-            linkHeading.textContent = 'Video Link Preview';
-
-            detailContent.append(linkHeading);
-
-            try {
-
-                const parsed = new URL(item.video_url);
-
-                if (
-                    parsed.protocol !== 'https:' &&
-                    parsed.protocol !== 'http:'
-                ) {
-                    throw new Error('Invalid URL protocol');
-                }
-
-                const link = document.createElement('a');
-
-                link.href = parsed.href;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                link.textContent = 'Open Video Tutorial ↗';
-
-                link.style.cssText = `
-                    display:inline-block;
-                    margin-top:10px;
-                    background:#244b3a;
-                    color:white;
-                    padding:10px 14px;
-                    border-radius:8px;
-                    text-decoration:none;
-                    font-size:11px;
-                `;
-
-                detailContent.append(link);
-
-            } catch {
-
-                const errorText = document.createElement('p');
-                errorText.textContent = 'This video URL is invalid.';
-
-                detailContent.append(errorText);
-
-            }
-
-        }
-
-    }
-
-    /* LOAD RECORDS */
-
-    async function loadTab(tab) {
-
-        activeTab = tab;
-        selectedRecord = null;
-
-        requestNumber++;
-
-        search.value = '';
-
-        details.style.display = 'none';
-        recordsBox.style.display = 'grid';
-
-        document.getElementById('panelTitle').textContent =
-            config[tab].title;
-
-        document.getElementById('panelDescription').textContent =
-            config[tab].description;
-
-        showEmpty('Loading records...');
-
-        const { data, error } = await supabase
-            .from(config[tab].table)
-            .select('*')
-            .order('created_at', { ascending: false });
-
-        if (error) {
-
-            console.error(`Could not load ${tab}:`, error);
-
-            showEmpty(
-                `Unable to load ${config[tab].title}. Check Admin SELECT permissions.`
-            );
-
-            return;
-
-        }
-
-        allRecords = data || [];
-
-        if (tab === 'modules') modules = allRecords;
-        if (tab === 'lessons') lessons = allRecords;
-        if (tab === 'tests') tests = allRecords;
-        if (tab === 'videos') videos = allRecords;
-
-        renderRecords(allRecords);
-
-    }
-
-    /* TAB BUTTONS */
-
-    document.querySelectorAll('.tab').forEach(button => {
-
-        button.addEventListener('click', () => {
-
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-
-            button.classList.add('active');
-
-            loadTab(button.dataset.tab);
-
-        });
-
-    });
-
-    /* SEARCH */
-
-    search.addEventListener('input', () => {
-
-        const term = search.value.toLowerCase().trim();
-
-        const filtered = allRecords.filter(item => {
-
-            return [
-                item.title,
-                item.name,
-                item.description,
-                item.content,
-                item.video_url,
-                item.status
-            ].some(value =>
-                String(value ?? '').toLowerCase().includes(term)
-            );
-
-        });
-
-        renderRecords(filtered);
-
-    });
-
-    /* BACK BUTTON */
-
-    document.getElementById('back').addEventListener('click', () => {
-
-        requestNumber++;
-
-        selectedRecord = null;
-
-        details.style.display = 'none';
-        recordsBox.style.display = 'grid';
-
-    });
-
-    /* SIDEBAR TOGGLE */
-
-    document.getElementById('toggle').addEventListener('click', () => {
-
-        sidebar.classList.toggle('collapsed');
-
-        const collapsed = sidebar.classList.contains('collapsed');
-
-        const toggle = document.getElementById('toggle');
-
-        toggle.textContent = collapsed ? '☰' : '✕';
-
-        toggle.setAttribute(
-            'aria-expanded',
-            String(!collapsed)
-        );
-
-    });
-
-    /* LOGOUT */
-
-    document.getElementById('logout').addEventListener('click', async () => {
-
-        const { error } = await supabase.auth.signOut();
-
-        if (error) {
-            alert('Unable to log out. Please try again.');
-            return;
-        }
-
-        window.location.href = '../index.html';
-
-    });
-
-    /* VERIFY ADMIN */
-
-    async function verifyAdmin() {
-
-        try {
-
-            const {
-                data: { session },
-                error: sessionError
-            } = await supabase.auth.getSession();
-
-            if (sessionError) throw sessionError;
-
-            if (!session) {
-                window.location.href = '../index.html';
-                return;
-            }
-
-            const { data: profile, error } = await supabase
-                .from('profiles')
-                .select('role')
-                .eq('user_id', session.user.id)
-                .maybeSingle();
-
-            if (error) throw error;
-
-            if (!profile || profile.role !== 'admin') {
-
-                document.body.innerHTML = `
-                    <div style="padding:40px;text-align:center;font-family:Poppins,sans-serif">
-                        <h2>Admin Access Only</h2>
-                        <p>This page is only available to MATHIQUE administrators.</p>
-                        <a href="../index.html">Back to Login</a>
-                    </div>
-                `;
-
-                return;
-
-            }
-
-            app.style.display = 'flex';
-
-            /* LOAD MODULES AND LESSONS */
-
-            const [moduleResult, lessonResult] = await Promise.all([
-
-                supabase
-                    .from('modules')
-                    .select('*'),
-
-                supabase
-                    .from('lessons')
-                    .select('*')
-
-            ]);
-
-            if (moduleResult.error) {
-                console.error('Module loading error:', moduleResult.error);
-            }
-
-            if (lessonResult.error) {
-                console.error('Lesson loading error:', lessonResult.error);
-            }
-
-            modules = moduleResult.data || [];
-            lessons = lessonResult.data || [];
-
-            await loadTab('modules');
-
-        } catch (error) {
-
-            console.error('Admin verification error:', error);
-
-            document.body.innerHTML = `
-                <div style="padding:40px;text-align:center;font-family:Poppins,sans-serif">
-                    <h2>Unable to Verify Account</h2>
-                    <p>Please refresh the page and try again.</p>
-                    <a href="../index.html">Back to Login</a>
-                </div>
-            `;
-
-        }
-
-    }
-
-    verifyAdmin();
-
+import { supabase } from '../js/supabase.js';
+
+const app=document.getElementById('app');
+const sidebar=document.getElementById('sidebar');
+const recordsBox=document.getElementById('records');
+const details=document.getElementById('details');
+const detailContent=document.getElementById('detailContent');
+const search=document.getElementById('search');
+const specialPanel=document.getElementById('specialPanel');
+
+let activeTab='modules';
+let allRecords=[];
+let modules=[];
+let lessons=[];
+let requestNumber=0;
+let systemResults=[];
+
+const config={
+modules:{table:'modules',title:'Learning Modules',description:'Browse modules created by teachers.'},
+lessons:{table:'lessons',title:'Lessons',description:'Browse lessons stored in the learning system.'},
+tests:{table:'mock_tests',title:'Mock Tests',description:'Browse available mock test records.'},
+videos:{table:'video_tutorials',title:'Video Tutorials',description:'Open and test saved video tutorial links.'},
+submissions:{table:'submissions',title:'Student Submissions',description:'View submission metadata and status. Private files are not opened here.'}
+};
+
+function getTitle(item){return item.title||item.name||'Untitled record'}
+function getDescription(item){return item.description||item.content||'No description available.'}
+
+function showEmpty(message){
+recordsBox.innerHTML='';
+const empty=document.createElement('div');
+empty.className='empty';
+empty.textContent=message;
+recordsBox.append(empty);
+}
+
+function setPanelMode(mode){
+recordsBox.style.display=mode==='records'?'grid':'none';
+details.style.display='none';
+specialPanel.style.display=mode==='special'?'block':'none';
+search.style.display=mode==='records'?'block':'none';
+}
+
+function renderRecords(list){
+setPanelMode('records');
+recordsBox.innerHTML='';
+if(!list.length){showEmpty('No records found.');return;}
+
+list.forEach(item=>{
+const card=document.createElement('article');
+card.className='record';
+
+const title=document.createElement('h3');
+title.textContent=getTitle(item);
+
+const description=document.createElement('p');
+description.textContent=getDescription(item);
+
+const status=document.createElement('span');
+status.className='status';
+
+if(typeof item.is_published==='boolean'){
+status.textContent=item.is_published?'Published':'Unpublished';
+}else if(activeTab==='submissions'){
+status.textContent=item.status||'Status unavailable';
+}else{
+status.textContent='Record available';
+}
+
+const view=document.createElement('button');
+view.type='button';
+view.textContent='View Details';
+view.addEventListener('click',()=>showDetails(item));
+
+card.append(title,description,status,document.createElement('br'),view);
+
+if(activeTab==='videos'&&item.video_url){
+try{
+const parsed=new URL(item.video_url);
+if(parsed.protocol==='https:'||parsed.protocol==='http:'){
+const link=document.createElement('a');
+link.className='secondary';
+link.href=parsed.href;
+link.target='_blank';
+link.rel='noopener noreferrer';
+link.textContent='Test Link ↗';
+card.append(link);
+}
+}catch{
+const invalid=document.createElement('p');
+invalid.textContent='Invalid video URL.';
+card.append(invalid);
+}
+}
+recordsBox.append(card);
+});
+}
+
+function addDetailField(label,value){
+if(value===null||value===undefined||value==='')return;
+const p=document.createElement('p');
+const strong=document.createElement('strong');
+strong.textContent=label+': ';
+p.append(strong,document.createTextNode(String(value)));
+detailContent.append(p);
+}
+
+function getChoiceText(question,answer){
+if(!answer)return 'Not answered';
+const normalized=String(answer).trim().toUpperCase();
+const choices={A:question.option_a,B:question.option_b,C:question.option_c,D:question.option_d};
+return choices[normalized]?`${normalized}. ${choices[normalized]}`:String(answer);
+}
+
+function displayPracticeResults(result,questions){
+const summary=document.createElement('div');
+summary.className='result-summary';
+
+const heading=document.createElement('h3');
+heading.textContent='Practice Test Results';
+
+const score=document.createElement('div');
+score.className='score-number';
+
+const scoreValue=Number(result.score)||0;
+const totalValue=Number(result.total_questions)||questions.length;
+score.textContent=`${scoreValue} / ${totalValue}`;
+
+const description=document.createElement('p');
+description.textContent=`You got ${scoreValue} out of ${totalValue} questions correct.`;
+
+summary.append(heading,score,description);
+detailContent.append(summary);
+
+const resultMap=new Map((result.results||[]).map(item=>[String(item.question_id),item]));
+
+questions.forEach((question,index)=>{
+const answerResult=resultMap.get(String(question.id));
+const card=document.createElement('div');
+card.className='result-item';
+
+const isCorrect=answerResult?.is_correct===true;
+card.classList.add(isCorrect?'result-correct':'result-wrong');
+
+const status=document.createElement('p');
+status.className='result-status';
+status.textContent=isCorrect?'✓ Correct':'✗ Incorrect';
+
+const questionText=document.createElement('p');
+questionText.textContent=`Question ${index+1}: ${question.question_text||''}`;
+
+const submitted=document.createElement('p');
+submitted.textContent='Your answer: '+getChoiceText(question,answerResult?.submitted_answer);
+
+const correct=document.createElement('p');
+correct.textContent='Correct answer: '+getChoiceText(question,answerResult?.correct_answer);
+
+card.append(status,questionText,submitted,correct);
+
+if(answerResult?.explanation){
+const explanation=document.createElement('p');
+explanation.style.marginTop='7px';
+explanation.textContent='Explanation: '+answerResult.explanation;
+card.append(explanation);
+}
+detailContent.append(card);
+});
+
+const retake=document.createElement('button');
+retake.type='button';
+retake.className='retake-button';
+retake.textContent='Retake Practice Test';
+
+retake.addEventListener('click',()=>{
+const form=detailContent.querySelector('#practiceForm');
+if(form)form.reset();
+summary.remove();
+detailContent.querySelectorAll('.result-item').forEach(item=>item.remove());
+retake.remove();
+const submitButton=detailContent.querySelector('.submit-practice');
+if(submitButton){submitButton.disabled=false;submitButton.textContent='Submit Practice Test'}
+const notice=detailContent.querySelector('.practice-result-notice');
+if(notice)notice.textContent='';
+form?.querySelectorAll('input').forEach(input=>input.disabled=false);
+});
+detailContent.append(retake);
+}
+
+function createPracticeForm(questions,testId){
+const section=document.createElement('section');
+section.className='practice-heading';
+
+const heading=document.createElement('h3');
+heading.textContent='Practice Test Mode';
+
+const description=document.createElement('p');
+description.textContent='Answer the questions below, then submit to check your answers.';
+
+const instructions=document.createElement('div');
+instructions.className='practice-instructions';
+instructions.textContent='Administrator practice session only. Your result will not be saved to student scores.';
+
+const form=document.createElement('form');
+form.id='practiceForm';
+
+questions.forEach((question,index)=>{
+const card=document.createElement('div');
+card.className='question-card';
+
+const questionTitle=document.createElement('p');
+questionTitle.className='question-title';
+questionTitle.textContent=`Question ${index+1}: ${question.question_text||''}`;
+card.append(questionTitle);
+
+const choices=[
+['A',question.option_a],['B',question.option_b],
+['C',question.option_c],['D',question.option_d]
+];
+
+choices.forEach(([letter,value])=>{
+if(!value)return;
+const label=document.createElement('label');
+label.className='answer-option';
+const radio=document.createElement('input');
+radio.type='radio';
+radio.name=`question_${question.id}`;
+radio.value=letter;
+const text=document.createElement('span');
+text.textContent=`${letter}. ${value}`;
+label.append(radio,text);
+card.append(label);
+});
+form.append(card);
+});
+
+const submit=document.createElement('button');
+submit.type='submit';
+submit.className='submit-practice';
+submit.textContent='Submit Practice Test';
+form.append(submit);
+
+const notice=document.createElement('p');
+notice.className='practice-result-notice form-result';
+
+form.addEventListener('submit',async event=>{
+event.preventDefault();
+if(submit.disabled)return;
+
+const answerMap={};
+questions.forEach(question=>{
+const selected=form.querySelector(`input[name="question_${question.id}"]:checked`);
+if(selected)answerMap[question.id]=selected.value;
+});
+
+const answeredCount=Object.keys(answerMap).length;
+if(answeredCount!==questions.length){
+notice.textContent=`Please answer all questions first. You answered ${answeredCount} out of ${questions.length}.`;
+return;
+}
+
+if(!confirm(`You answered ${answeredCount} questions. Submit your practice test?`))return;
+
+submit.disabled=true;
+submit.textContent='Checking Answers...';
+notice.textContent='';
+
+try{
+const {data,error}=await supabase.rpc('admin_grade_practice_test',{
+p_test_id:testId,
+p_answers:answerMap
+});
+if(error)throw error;
+if(!data||typeof data!=='object')throw new Error('The grading function returned an invalid result.');
+
+form.querySelectorAll('input').forEach(input=>input.disabled=true);
+displayPracticeResults(data,questions);
+submit.textContent='Practice Test Submitted';
+notice.textContent='Practice result displayed. No student score was recorded.';
+}catch(error){
+console.error('Practice grading error:',error);
+notice.textContent=error.message||'Unable to check your answers.';
+submit.disabled=false;
+submit.textContent='Submit Practice Test';
+}
+});
+
+section.append(heading,description,instructions,form,notice);
+detailContent.append(section);
+}
+
+async function showDetails(item){
+const currentRequest=++requestNumber;
+setPanelMode('details');
+details.style.display='block';
+detailContent.innerHTML='';
+
+const heading=document.createElement('h3');
+heading.textContent=getTitle(item);
+detailContent.append(heading);
+
+addDetailField('Description',item.description);
+addDetailField('Published',typeof item.is_published==='boolean'?(item.is_published?'Yes':'No'):null);
+addDetailField('Status',item.status);
+addDetailField('Submitted At',item.submitted_at);
+addDetailField('Checked At',item.checked_at);
+addDetailField('Feedback',item.feedback);
+addDetailField('Created At',item.created_at);
+
+if(activeTab==='submissions'){
+addDetailField('Submission ID',item.id);
+addDetailField('Module ID',item.module_id);
+addDetailField('Student ID',item.student_id);
+addDetailField('Number of Files',Array.isArray(item.file_paths)?item.file_paths.length:0);
+
+const note=document.createElement('p');
+note.className='notice';
+note.textContent='Private submission file paths are not displayed or opened in this preview. Use the authorized student or teacher workflow to verify actual file access.';
+detailContent.append(note);
+}
+
+if(activeTab==='modules'){
+const relatedLessons=lessons.filter(lesson=>lesson.module_id===item.id);
+const lessonHeading=document.createElement('h3');
+lessonHeading.style.marginTop='20px';
+lessonHeading.textContent=`Lessons in this module (${relatedLessons.length})`;
+detailContent.append(lessonHeading);
+
+if(relatedLessons.length){
+relatedLessons.forEach(lesson=>{
+const p=document.createElement('p');
+p.textContent='• '+getTitle(lesson);
+detailContent.append(p);
+});
+}else{
+const p=document.createElement('p');
+p.textContent='No related lessons were found using module_id.';
+detailContent.append(p);
+}
+}
+
+if(activeTab==='tests'){
+const questionHeading=document.createElement('h3');
+questionHeading.style.marginTop='22px';
+questionHeading.textContent='Mock Test Questions';
+detailContent.append(questionHeading);
+
+const loadingText=document.createElement('p');
+loadingText.textContent='Loading questions...';
+detailContent.append(loadingText);
+
+const {data:questions,error}=await supabase
+.from('mock_test_questions')
+.select('id,question_text,option_a,option_b,option_c,option_d,position')
+.eq('test_id',item.id)
+.order('position',{ascending:true});
+
+if(currentRequest!==requestNumber)return;
+loadingText.remove();
+
+if(error){
+console.error(error);
+const p=document.createElement('p');
+p.textContent='Unable to load questions. Check Admin SELECT permissions.';
+detailContent.append(p);
+return;
+}
+
+if(!questions||!questions.length){
+const p=document.createElement('p');
+p.textContent='No questions have been added to this mock test yet.';
+detailContent.append(p);
+return;
+}
+
+questions.forEach((question,index)=>{
+const card=document.createElement('div');
+card.className='question-card';
+const title=document.createElement('p');
+title.className='question-title';
+title.textContent=`Question ${index+1}: ${question.question_text||''}`;
+card.append(title);
+
+[['A',question.option_a],['B',question.option_b],['C',question.option_c],['D',question.option_d]].forEach(([letter,value])=>{
+if(!value)return;
+const choice=document.createElement('p');
+choice.className='choice';
+choice.textContent=`${letter}. ${value}`;
+card.append(choice);
+});
+detailContent.append(card);
+});
+
+const total=document.createElement('p');
+total.style.cssText='margin-top:15px;font-weight:700;color:#244b3a;';
+total.textContent=`Total Questions: ${questions.length}`;
+detailContent.append(total);
+createPracticeForm(questions,item.id);
+}
+
+if(activeTab==='videos'&&item.video_url){
+const heading=document.createElement('h3');
+heading.style.marginTop='18px';
+heading.textContent='Video Link Preview';
+detailContent.append(heading);
+try{
+const parsed=new URL(item.video_url);
+if(!['https:','http:'].includes(parsed.protocol))throw new Error('Invalid URL');
+const link=document.createElement('a');
+link.href=parsed.href;
+link.target='_blank';
+link.rel='noopener noreferrer';
+link.textContent='Open Video Tutorial ↗';
+link.className='action-button';
+detailContent.append(link);
+}catch{
+const p=document.createElement('p');
+p.textContent='This video URL is invalid.';
+detailContent.append(p);
+}
+}
+}
+
+async function loadTab(tab){
+activeTab=tab;
+requestNumber++;
+search.value='';
+search.style.display='block';
+specialPanel.style.display='none';
+recordsBox.style.display='grid';
+details.style.display='none';
+
+document.getElementById('panelTitle').textContent=config[tab]?.title||'';
+document.getElementById('panelDescription').textContent=config[tab]?.description||'';
+showEmpty('Loading records...');
+
+const {data,error}=await supabase.from(config[tab].table).select('*').order('created_at',{ascending:false});
+
+if(error){
+console.error(`Could not load ${tab}:`,error);
+showEmpty(`Unable to load ${config[tab].title}. Check Admin SELECT permissions.`);
+return;
+}
+
+allRecords=data||[];
+if(tab==='modules')modules=allRecords;
+if(tab==='lessons')lessons=allRecords;
+renderRecords(allRecords);
+}
+
+function showTeacherSimulator(){
+activeTab='teacher';
+setPanelMode('special');
+search.style.display='none';
+document.getElementById('panelTitle').textContent='Teacher Functions Simulator';
+document.getElementById('panelDescription').textContent='Validate sample teacher content without saving anything to the database.';
+
+specialPanel.innerHTML=`
+<div class="notice"><strong>Simulation only:</strong> This tool checks form inputs in your browser. It does not create, edit, or publish actual teacher records. Real database saving must be tested using a teacher account.</div>
+<div class="form-box">
+<h3 style="color:#244b3a;font-size:14px;margin:18px 0 8px">Test Content Validation</h3>
+<label for="simType">Content Type</label>
+<select class="field" id="simType">
+<option value="module">Learning Module</option>
+<option value="lesson">Lesson</option>
+<option value="test">Mock Test</option>
+<option value="video">Video Tutorial</option>
+</select>
+<label for="simTitle">Sample Title</label>
+<input class="field" id="simTitle" placeholder="Enter a sample title">
+<label for="simDescription">Description / Content</label>
+<textarea class="field" id="simDescription" rows="4" placeholder="Enter sample description or lesson content"></textarea>
+<div id="videoField" style="display:none">
+<label for="simVideo">Video URL</label>
+<input class="field" id="simVideo" placeholder="https://example.com/video">
+</div>
+<button class="action-button" id="runSimulation" type="button">Run Validation Test</button>
+<div class="form-result" id="simulationResult"></div>
+</div>`;
+
+const type=document.getElementById('simType');
+const videoField=document.getElementById('videoField');
+type.addEventListener('change',()=>videoField.style.display=type.value==='video'?'block':'none');
+
+document.getElementById('runSimulation').addEventListener('click',()=>{
+const title=document.getElementById('simTitle').value.trim();
+const description=document.getElementById('simDescription').value.trim();
+const video=document.getElementById('simVideo').value.trim();
+const result=document.getElementById('simulationResult');
+
+const problems=[];
+if(!title)problems.push('Title is required.');
+if(!description)problems.push('Description or content is required.');
+
+if(type.value==='video'){
+try{
+const parsed=new URL(video);
+if(!['https:','http:'].includes(parsed.protocol))throw new Error();
+}catch{problems.push('Enter a valid HTTP or HTTPS video URL.');}
+}
+
+if(problems.length){
+result.innerHTML='<strong style="color:#a34835">VALIDATION FAILED</strong><ul>'+problems.map(p=>'<li>'+escapeHTML(p)+'</li>').join('')+'</ul>';
+}else{
+result.innerHTML='<strong style="color:#28733a">VALIDATION PASSED</strong><p>Required sample fields are valid.</p><p><strong>Important:</strong> This is a local simulation. No database record was created or changed.</p>';
+}
+});
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+
+async function runSystemTests(){
+activeTab='system';
+setPanelMode('special');
+search.style.display='none';
+document.getElementById('panelTitle').textContent='System Test Summary';
+document.getElementById('panelDescription').textContent='Checks whether the Admin account can read the main MATHIQUE database tables.';
+
+specialPanel.innerHTML=`
+<p style="font-size:11px;color:#829087">Select Run System Tests to check database access. These checks only read a small number of records.</p>
+<button class="action-button" id="runSystemTests" type="button">Run System Tests</button>
+<div id="systemSummary"></div>
+<div id="systemResults" class="test-grid"></div>
+<div class="notice"><strong>Security note:</strong> The answer key table and private Storage files are not tested through direct Admin access. This is intentional because the existing policies restrict access.</div>`;
+
+document.getElementById('runSystemTests').addEventListener('click',performSystemTests);
+}
+
+async function performSystemTests(){
+const button=document.getElementById('runSystemTests');
+const resultBox=document.getElementById('systemResults');
+const summary=document.getElementById('systemSummary');
+button.disabled=true;
+button.textContent='Testing...';
+resultBox.innerHTML='';
+summary.innerHTML='<p style="margin-top:15px;font-size:11px">Checking database access...</p>';
+
+const checks=[
+{name:'Learning Modules',table:'modules'},
+{name:'Lessons',table:'lessons'},
+{name:'Mock Tests',table:'mock_tests'},
+{name:'Mock Test Questions',table:'mock_test_questions'},
+{name:'Video Tutorials',table:'video_tutorials'},
+{name:'Submission Records',table:'submissions'},
+{name:'Teacher and Student Profiles',table:'profiles'}
+];
+
+const results=await Promise.all(checks.map(async check=>{
+try{
+const {error}=await supabase.from(check.table).select('id').limit(1);
+return {name:check.name,pass:!error,message:error?error.message:'Admin read access confirmed.'};
+}catch(error){
+return {name:check.name,pass:false,message:error.message||'Request failed.'};
+}
+}));
+
+const passed=results.filter(item=>item.pass).length;
+const failed=results.length-passed;
+
+summary.innerHTML=`
+<div class="summary-count">
+<div><strong>${passed}</strong><span>Passed</span></div>
+<div><strong>${failed}</strong><span>Errors</span></div>
+<div><strong>${results.length}</strong><span>Checks run</span></div>
+</div>`;
+
+results.forEach(item=>{
+const card=document.createElement('div');
+card.className='test-card';
+const title=document.createElement('h3');
+title.textContent=item.name;
+const message=document.createElement('p');
+message.textContent=item.message;
+const badge=document.createElement('span');
+badge.className='test-badge '+(item.pass?'pass':'fail');
+badge.textContent=item.pass?'PASS':'ERROR';
+card.append(title,message,badge);
+resultBox.append(card);
+});
+
+const restricted=document.createElement('div');
+restricted.className='test-card';
+restricted.innerHTML='<h3>Mock Test Answer Keys</h3><p>Direct Admin access is restricted by the current database policies. Practice grading uses the secure database function instead.</p><span class="test-badge pending">RESTRICTED BY DESIGN</span>';
+resultBox.append(restricted);
+
+const storage=document.createElement('div');
+storage.className='test-card';
+storage.innerHTML='<h3>Private Storage Buckets</h3><p>Actual student-file upload and download are not tested from Admin. Use an authorized student or teacher account for end-to-end file testing.</p><span class="test-badge pending">NOT TESTED</span>';
+resultBox.append(storage);
+
+const rpc=document.createElement('div');
+rpc.className='test-card';
+rpc.innerHTML='<h3>Practice Test Grading</h3><p>Use the Practice Test Mode inside a mock test to test the secure grading function with actual questions.</p><span class="test-badge pending">TEST THROUGH PRACTICE MODE</span>';
+resultBox.append(rpc);
+
+button.disabled=false;
+button.textContent='Run System Tests Again';
+}
+
+document.querySelectorAll('.tab').forEach(button=>{
+button.addEventListener('click',()=>{
+document.querySelectorAll('.tab').forEach(tab=>tab.classList.remove('active'));
+button.classList.add('active');
+
+if(button.dataset.tab==='teacher'){showTeacherSimulator();return;}
+if(button.dataset.tab==='system'){runSystemTests();return;}
+loadTab(button.dataset.tab);
+});
+});
+
+search.addEventListener('input',()=>{
+const term=search.value.toLowerCase().trim();
+const filtered=allRecords.filter(item=>[
+item.title,item.name,item.description,item.content,item.video_url,
+item.status,item.feedback,item.student_id,item.module_id
+].some(value=>String(value??'').toLowerCase().includes(term)));
+renderRecords(filtered);
+});
+
+document.getElementById('back').addEventListener('click',()=>{
+requestNumber++;
+details.style.display='none';
+recordsBox.style.display='grid';
+});
+
+document.getElementById('toggle').addEventListener('click',()=>{
+sidebar.classList.toggle('collapsed');
+const collapsed=sidebar.classList.contains('collapsed');
+const toggle=document.getElementById('toggle');
+toggle.textContent=collapsed?'☰':'✕';
+toggle.setAttribute('aria-expanded',String(!collapsed));
+});
+
+document.getElementById('logout').addEventListener('click',async()=>{
+const {error}=await supabase.auth.signOut();
+if(error){alert('Unable to log out. Please try again.');return;}
+window.location.href='../index.html';
+});
+
+async function verifyAdmin(){
+try{
+const {data:{session},error:sessionError}=await supabase.auth.getSession();
+if(sessionError)throw sessionError;
+if(!session){window.location.href='../index.html';return;}
+
+const {data:profile,error}=await supabase
+.from('profiles')
+.select('role')
+.eq('user_id',session.user.id)
+.maybeSingle();
+
+if(error)throw error;
+
+if(!profile||profile.role!=='admin'){
+document.body.innerHTML=`
+<div style="padding:40px;text-align:center;font-family:Poppins,sans-serif">
+<h2>Admin Access Only</h2>
+<p>This page is only available to MATHIQUE administrators.</p>
+<a href="../index.html">Back to Login</a>
+</div>`;
+return;
+}
+
+app.style.display='flex';
+
+const [moduleResult,lessonResult]=await Promise.all([
+supabase.from('modules').select('*'),
+supabase.from('lessons').select('*')
+]);
+
+modules=moduleResult.data||[];
+lessons=lessonResult.data||[];
+
+if(moduleResult.error)console.error('Module loading error:',moduleResult.error);
+if(lessonResult.error)console.error('Lesson loading error:',lessonResult.error);
+
+await loadTab('modules');
+}catch(error){
+console.error('Admin verification error:',error);
+document.body.innerHTML=`
+<div style="padding:40px;text-align:center;font-family:Poppins,sans-serif">
+<h2>Unable to Verify Account</h2>
+<p>Please refresh the page and try again.</p>
+<a href="../index.html">Back to Login</a>
+</div>`;
+}
+}
+
+verifyAdmin();
 </script>
-
 </body>
 </html>
