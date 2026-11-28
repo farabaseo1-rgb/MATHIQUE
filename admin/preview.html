@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MATHIQUE | Preview & Testing Center</title>
+<title>MATHIQUE | Preview &amp; Testing Center</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
@@ -148,7 +148,7 @@ text-decoration:none;cursor:pointer
 <a class="nav-item" href="mock-tests.html"><span class="nav-icon">✎</span>Mock Tests</a>
 <a class="nav-item" href="videos.html"><span class="nav-icon">▷</span>Video Tutorials</a>
 <a class="nav-item" href="submissions.html"><span class="nav-icon">▣</span>Submissions</a>
-<a class="nav-item active" href="preview.html"><span class="nav-icon">◉</span>Preview & Testing</a>
+<a class="nav-item active" href="preview.html"><span class="nav-icon">◉</span>Preview &amp; Testing</a>
 <a class="nav-item" href="profile.html"><span class="nav-icon">♙</span>My Profile</a>
 </nav>
 <div class="sidebar-bottom">
@@ -159,14 +159,14 @@ text-decoration:none;cursor:pointer
 <main class="main">
 <header class="topbar">
 <div>
-<h1>Preview & Testing Center</h1>
+<h1>Preview &amp; Testing Center</h1>
 <p class="subtitle">Preview MATHIQUE content and check available system functions.</p>
 </div>
 <span class="preview-label">ADMIN PREVIEW MODE</span>
 </header>
 
 <section class="intro">
-<h2>Welcome to the Preview & Testing Center!</h2>
+<h2>Welcome to the Preview &amp; Testing Center!</h2>
 <p>Review learning content, test mock tests in practice mode, inspect submission records, simulate teacher workflows, and check database access. Practice results are not saved as student scores.</p>
 </section>
 
@@ -215,7 +215,6 @@ let allRecords=[];
 let modules=[];
 let lessons=[];
 let requestNumber=0;
-let systemResults=[];
 
 const config={
 modules:{table:'modules',title:'Learning Modules',description:'Browse modules created by teachers.'},
@@ -225,8 +224,13 @@ videos:{table:'video_tutorials',title:'Video Tutorials',description:'Open and te
 submissions:{table:'submissions',title:'Student Submissions',description:'View submission metadata and status. Private files are not opened here.'}
 };
 
-function getTitle(item){return item.title||item.name||'Untitled record'}
-function getDescription(item){return item.description||item.content||'No description available.'}
+function getTitle(item){
+return item.title||item.name||'Untitled record';
+}
+
+function getDescription(item){
+return item.description||item.content||'No description available.';
+}
 
 function showEmpty(message){
 recordsBox.innerHTML='';
@@ -246,7 +250,11 @@ search.style.display=mode==='records'?'block':'none';
 function renderRecords(list){
 setPanelMode('records');
 recordsBox.innerHTML='';
-if(!list.length){showEmpty('No records found.');return;}
+
+if(!list.length){
+showEmpty('No records found.');
+return;
+}
 
 list.forEach(item=>{
 const card=document.createElement('article');
@@ -279,6 +287,7 @@ card.append(title,description,status,document.createElement('br'),view);
 if(activeTab==='videos'&&item.video_url){
 try{
 const parsed=new URL(item.video_url);
+
 if(parsed.protocol==='https:'||parsed.protocol==='http:'){
 const link=document.createElement('a');
 link.className='secondary';
@@ -294,12 +303,14 @@ invalid.textContent='Invalid video URL.';
 card.append(invalid);
 }
 }
+
 recordsBox.append(card);
 });
 }
 
 function addDetailField(label,value){
 if(value===null||value===undefined||value==='')return;
+
 const p=document.createElement('p');
 const strong=document.createElement('strong');
 strong.textContent=label+': ';
@@ -309,9 +320,19 @@ detailContent.append(p);
 
 function getChoiceText(question,answer){
 if(!answer)return 'Not answered';
+
 const normalized=String(answer).trim().toUpperCase();
-const choices={A:question.option_a,B:question.option_b,C:question.option_c,D:question.option_d};
-return choices[normalized]?`${normalized}. ${choices[normalized]}`:String(answer);
+
+const choices={
+A:question.option_a,
+B:question.option_b,
+C:question.option_c,
+D:question.option_d
+};
+
+return choices[normalized]
+?`${normalized}. ${choices[normalized]}`
+:String(answer);
 }
 
 function displayPracticeResults(result,questions){
@@ -326,6 +347,7 @@ score.className='score-number';
 
 const scoreValue=Number(result.score)||0;
 const totalValue=Number(result.total_questions)||questions.length;
+
 score.textContent=`${scoreValue} / ${totalValue}`;
 
 const description=document.createElement('p');
@@ -334,10 +356,13 @@ description.textContent=`You got ${scoreValue} out of ${totalValue} questions co
 summary.append(heading,score,description);
 detailContent.append(summary);
 
-const resultMap=new Map((result.results||[]).map(item=>[String(item.question_id),item]));
+const resultMap=new Map(
+(result.results||[]).map(item=>[String(item.question_id),item])
+);
 
 questions.forEach((question,index)=>{
 const answerResult=resultMap.get(String(question.id));
+
 const card=document.createElement('div');
 card.className='result-item';
 
@@ -365,6 +390,7 @@ explanation.style.marginTop='7px';
 explanation.textContent='Explanation: '+answerResult.explanation;
 card.append(explanation);
 }
+
 detailContent.append(card);
 });
 
@@ -375,16 +401,29 @@ retake.textContent='Retake Practice Test';
 
 retake.addEventListener('click',()=>{
 const form=detailContent.querySelector('#practiceForm');
+
 if(form)form.reset();
+
 summary.remove();
+
 detailContent.querySelectorAll('.result-item').forEach(item=>item.remove());
+
 retake.remove();
+
 const submitButton=detailContent.querySelector('.submit-practice');
-if(submitButton){submitButton.disabled=false;submitButton.textContent='Submit Practice Test'}
+
+if(submitButton){
+submitButton.disabled=false;
+submitButton.textContent='Submit Practice Test';
+}
+
 const notice=detailContent.querySelector('.practice-result-notice');
+
 if(notice)notice.textContent='';
+
 form?.querySelectorAll('input').forEach(input=>input.disabled=false);
 });
+
 detailContent.append(retake);
 }
 
@@ -412,26 +451,34 @@ card.className='question-card';
 const questionTitle=document.createElement('p');
 questionTitle.className='question-title';
 questionTitle.textContent=`Question ${index+1}: ${question.question_text||''}`;
+
 card.append(questionTitle);
 
 const choices=[
-['A',question.option_a],['B',question.option_b],
-['C',question.option_c],['D',question.option_d]
+['A',question.option_a],
+['B',question.option_b],
+['C',question.option_c],
+['D',question.option_d]
 ];
 
 choices.forEach(([letter,value])=>{
 if(!value)return;
+
 const label=document.createElement('label');
 label.className='answer-option';
+
 const radio=document.createElement('input');
 radio.type='radio';
 radio.name=`question_${question.id}`;
 radio.value=letter;
+
 const text=document.createElement('span');
 text.textContent=`${letter}. ${value}`;
+
 label.append(radio,text);
 card.append(label);
 });
+
 form.append(card);
 });
 
@@ -439,6 +486,7 @@ const submit=document.createElement('button');
 submit.type='submit';
 submit.className='submit-practice';
 submit.textContent='Submit Practice Test';
+
 form.append(submit);
 
 const notice=document.createElement('p');
@@ -446,21 +494,31 @@ notice.className='practice-result-notice form-result';
 
 form.addEventListener('submit',async event=>{
 event.preventDefault();
+
 if(submit.disabled)return;
 
 const answerMap={};
+
 questions.forEach(question=>{
-const selected=form.querySelector(`input[name="question_${question.id}"]:checked`);
-if(selected)answerMap[question.id]=selected.value;
+const selected=form.querySelector(
+`input[name="question_${question.id}"]:checked`
+);
+
+if(selected){
+answerMap[question.id]=selected.value;
+}
 });
 
 const answeredCount=Object.keys(answerMap).length;
+
 if(answeredCount!==questions.length){
 notice.textContent=`Please answer all questions first. You answered ${answeredCount} out of ${questions.length}.`;
 return;
 }
 
-if(!confirm(`You answered ${answeredCount} questions. Submit your practice test?`))return;
+if(!confirm(`You answered ${answeredCount} questions. Submit your practice test?`)){
+return;
+}
 
 submit.disabled=true;
 submit.textContent='Checking Answers...';
@@ -471,13 +529,22 @@ const {data,error}=await supabase.rpc('admin_grade_practice_test',{
 p_test_id:testId,
 p_answers:answerMap
 });
-if(error)throw error;
-if(!data||typeof data!=='object')throw new Error('The grading function returned an invalid result.');
 
-form.querySelectorAll('input').forEach(input=>input.disabled=true);
+if(error)throw error;
+
+if(!data||typeof data!=='object'){
+throw new Error('The grading function returned an invalid result.');
+}
+
+form.querySelectorAll('input').forEach(input=>{
+input.disabled=true;
+});
+
 displayPracticeResults(data,questions);
+
 submit.textContent='Practice Test Submitted';
 notice.textContent='Practice result displayed. No student score was recorded.';
+
 }catch(error){
 console.error('Practice grading error:',error);
 notice.textContent=error.message||'Unable to check your answers.';
@@ -492,6 +559,7 @@ detailContent.append(section);
 
 async function showDetails(item){
 const currentRequest=++requestNumber;
+
 setPanelMode('details');
 details.style.display='block';
 detailContent.innerHTML='';
@@ -501,7 +569,12 @@ heading.textContent=getTitle(item);
 detailContent.append(heading);
 
 addDetailField('Description',item.description);
-addDetailField('Published',typeof item.is_published==='boolean'?(item.is_published?'Yes':'No'):null);
+addDetailField(
+'Published',
+typeof item.is_published==='boolean'
+?(item.is_published?'Yes':'No')
+:null
+);
 addDetailField('Status',item.status);
 addDetailField('Submitted At',item.submitted_at);
 addDetailField('Checked At',item.checked_at);
@@ -512,19 +585,28 @@ if(activeTab==='submissions'){
 addDetailField('Submission ID',item.id);
 addDetailField('Module ID',item.module_id);
 addDetailField('Student ID',item.student_id);
-addDetailField('Number of Files',Array.isArray(item.file_paths)?item.file_paths.length:0);
+
+addDetailField(
+'Number of Files',
+Array.isArray(item.file_paths)?item.file_paths.length:0
+);
 
 const note=document.createElement('p');
 note.className='notice';
 note.textContent='Private submission file paths are not displayed or opened in this preview. Use the authorized student or teacher workflow to verify actual file access.';
+
 detailContent.append(note);
 }
 
 if(activeTab==='modules'){
-const relatedLessons=lessons.filter(lesson=>lesson.module_id===item.id);
+const relatedLessons=lessons.filter(
+lesson=>lesson.module_id===item.id
+);
+
 const lessonHeading=document.createElement('h3');
 lessonHeading.style.marginTop='20px';
 lessonHeading.textContent=`Lessons in this module (${relatedLessons.length})`;
+
 detailContent.append(lessonHeading);
 
 if(relatedLessons.length){
@@ -544,6 +626,7 @@ if(activeTab==='tests'){
 const questionHeading=document.createElement('h3');
 questionHeading.style.marginTop='22px';
 questionHeading.textContent='Mock Test Questions';
+
 detailContent.append(questionHeading);
 
 const loadingText=document.createElement('p');
@@ -557,10 +640,12 @@ const {data:questions,error}=await supabase
 .order('position',{ascending:true});
 
 if(currentRequest!==requestNumber)return;
+
 loadingText.remove();
 
 if(error){
 console.error(error);
+
 const p=document.createElement('p');
 p.textContent='Unable to load questions. Check Admin SELECT permissions.';
 detailContent.append(p);
@@ -577,25 +662,37 @@ return;
 questions.forEach((question,index)=>{
 const card=document.createElement('div');
 card.className='question-card';
+
 const title=document.createElement('p');
 title.className='question-title';
 title.textContent=`Question ${index+1}: ${question.question_text||''}`;
+
 card.append(title);
 
-[['A',question.option_a],['B',question.option_b],['C',question.option_c],['D',question.option_d]].forEach(([letter,value])=>{
+[
+['A',question.option_a],
+['B',question.option_b],
+['C',question.option_c],
+['D',question.option_d]
+].forEach(([letter,value])=>{
 if(!value)return;
+
 const choice=document.createElement('p');
 choice.className='choice';
 choice.textContent=`${letter}. ${value}`;
+
 card.append(choice);
 });
+
 detailContent.append(card);
 });
 
 const total=document.createElement('p');
 total.style.cssText='margin-top:15px;font-weight:700;color:#244b3a;';
 total.textContent=`Total Questions: ${questions.length}`;
+
 detailContent.append(total);
+
 createPracticeForm(questions,item.id);
 }
 
@@ -603,17 +700,25 @@ if(activeTab==='videos'&&item.video_url){
 const heading=document.createElement('h3');
 heading.style.marginTop='18px';
 heading.textContent='Video Link Preview';
+
 detailContent.append(heading);
+
 try{
 const parsed=new URL(item.video_url);
-if(!['https:','http:'].includes(parsed.protocol))throw new Error('Invalid URL');
+
+if(!['https:','http:'].includes(parsed.protocol)){
+throw new Error('Invalid URL');
+}
+
 const link=document.createElement('a');
 link.href=parsed.href;
 link.target='_blank';
 link.rel='noopener noreferrer';
 link.textContent='Open Video Tutorial ↗';
 link.className='action-button';
+
 detailContent.append(link);
+
 }catch{
 const p=document.createElement('p');
 p.textContent='This video URL is invalid.';
@@ -625,6 +730,7 @@ detailContent.append(p);
 async function loadTab(tab){
 activeTab=tab;
 requestNumber++;
+
 search.value='';
 search.style.display='block';
 specialPanel.style.display='none';
@@ -633,9 +739,13 @@ details.style.display='none';
 
 document.getElementById('panelTitle').textContent=config[tab]?.title||'';
 document.getElementById('panelDescription').textContent=config[tab]?.description||'';
+
 showEmpty('Loading records...');
 
-const {data,error}=await supabase.from(config[tab].table).select('*').order('created_at',{ascending:false});
+const {data,error}=await supabase
+.from(config[tab].table)
+.select('*')
+.order('created_at',{ascending:false});
 
 if(error){
 console.error(`Could not load ${tab}:`,error);
@@ -644,22 +754,31 @@ return;
 }
 
 allRecords=data||[];
+
 if(tab==='modules')modules=allRecords;
 if(tab==='lessons')lessons=allRecords;
+
 renderRecords(allRecords);
 }
 
 function showTeacherSimulator(){
 activeTab='teacher';
+
 setPanelMode('special');
 search.style.display='none';
+
 document.getElementById('panelTitle').textContent='Teacher Functions Simulator';
 document.getElementById('panelDescription').textContent='Validate sample teacher content without saving anything to the database.';
 
 specialPanel.innerHTML=`
-<div class="notice"><strong>Simulation only:</strong> This tool checks form inputs in your browser. It does not create, edit, or publish actual teacher records. Real database saving must be tested using a teacher account.</div>
+<div class="notice">
+<strong>Simulation only:</strong>
+This tool checks form inputs in your browser. It does not create, edit, or publish actual teacher records. Real database saving must be tested using a teacher account.
+</div>
+
 <div class="form-box">
 <h3 style="color:#244b3a;font-size:14px;margin:18px 0 8px">Test Content Validation</h3>
+
 <label for="simType">Content Type</label>
 <select class="field" id="simType">
 <option value="module">Learning Module</option>
@@ -667,21 +786,28 @@ specialPanel.innerHTML=`
 <option value="test">Mock Test</option>
 <option value="video">Video Tutorial</option>
 </select>
+
 <label for="simTitle">Sample Title</label>
 <input class="field" id="simTitle" placeholder="Enter a sample title">
+
 <label for="simDescription">Description / Content</label>
 <textarea class="field" id="simDescription" rows="4" placeholder="Enter sample description or lesson content"></textarea>
+
 <div id="videoField" style="display:none">
 <label for="simVideo">Video URL</label>
 <input class="field" id="simVideo" placeholder="https://example.com/video">
 </div>
+
 <button class="action-button" id="runSimulation" type="button">Run Validation Test</button>
 <div class="form-result" id="simulationResult"></div>
 </div>`;
 
 const type=document.getElementById('simType');
 const videoField=document.getElementById('videoField');
-type.addEventListener('change',()=>videoField.style.display=type.value==='video'?'block':'none');
+
+type.addEventListener('change',()=>{
+videoField.style.display=type.value==='video'?'block':'none';
+});
 
 document.getElementById('runSimulation').addEventListener('click',()=>{
 const title=document.getElementById('simTitle').value.trim();
@@ -690,41 +816,69 @@ const video=document.getElementById('simVideo').value.trim();
 const result=document.getElementById('simulationResult');
 
 const problems=[];
+
 if(!title)problems.push('Title is required.');
 if(!description)problems.push('Description or content is required.');
 
 if(type.value==='video'){
 try{
 const parsed=new URL(video);
-if(!['https:','http:'].includes(parsed.protocol))throw new Error();
-}catch{problems.push('Enter a valid HTTP or HTTPS video URL.');}
+
+if(!['https:','http:'].includes(parsed.protocol)){
+throw new Error();
+}
+}catch{
+problems.push('Enter a valid HTTP or HTTPS video URL.');
+}
 }
 
 if(problems.length){
-result.innerHTML='<strong style="color:#a34835">VALIDATION FAILED</strong><ul>'+problems.map(p=>'<li>'+escapeHTML(p)+'</li>').join('')+'</ul>';
+result.innerHTML=
+'<strong style="color:#a34835">VALIDATION FAILED</strong><ul>'+
+problems.map(p=>'<li>'+escapeHTML(p)+'</li>').join('')+
+'</ul>';
 }else{
-result.innerHTML='<strong style="color:#28733a">VALIDATION PASSED</strong><p>Required sample fields are valid.</p><p><strong>Important:</strong> This is a local simulation. No database record was created or changed.</p>';
+result.innerHTML=
+'<strong style="color:#28733a">VALIDATION PASSED</strong>'+
+'<p>Required sample fields are valid.</p>'+
+'<p><strong>Important:</strong> This is a local simulation. No database record was created or changed.</p>';
 }
 });
 }
 
 function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+return String(value).replace(/[&<>"']/g,char=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[char]));
 }
 
 async function runSystemTests(){
 activeTab='system';
+
 setPanelMode('special');
 search.style.display='none';
+
 document.getElementById('panelTitle').textContent='System Test Summary';
 document.getElementById('panelDescription').textContent='Checks whether the Admin account can read the main MATHIQUE database tables.';
 
 specialPanel.innerHTML=`
-<p style="font-size:11px;color:#829087">Select Run System Tests to check database access. These checks only read a small number of records.</p>
+<p style="font-size:11px;color:#829087">
+Select Run System Tests to check database access. These checks only read a small number of records.
+</p>
+
 <button class="action-button" id="runSystemTests" type="button">Run System Tests</button>
+
 <div id="systemSummary"></div>
 <div id="systemResults" class="test-grid"></div>
-<div class="notice"><strong>Security note:</strong> The answer key table and private Storage files are not tested through direct Admin access. This is intentional because the existing policies restrict access.</div>`;
+
+<div class="notice">
+<strong>Security note:</strong>
+The answer key table and private Storage files are not tested through direct Admin access. This is intentional because the existing policies restrict access.
+</div>`;
 
 document.getElementById('runSystemTests').addEventListener('click',performSystemTests);
 }
@@ -733,9 +887,11 @@ async function performSystemTests(){
 const button=document.getElementById('runSystemTests');
 const resultBox=document.getElementById('systemResults');
 const summary=document.getElementById('systemSummary');
+
 button.disabled=true;
 button.textContent='Testing...';
 resultBox.innerHTML='';
+
 summary.innerHTML='<p style="margin-top:15px;font-size:11px">Checking database access...</p>';
 
 const checks=[
@@ -745,15 +901,32 @@ const checks=[
 {name:'Mock Test Questions',table:'mock_test_questions'},
 {name:'Video Tutorials',table:'video_tutorials'},
 {name:'Submission Records',table:'submissions'},
-{name:'Teacher and Student Profiles',table:'profiles'}
+{
+name:'Teacher and Student Profiles',
+table:'profiles',
+selectColumn:'user_id'
+}
 ];
 
 const results=await Promise.all(checks.map(async check=>{
 try{
-const {error}=await supabase.from(check.table).select('id').limit(1);
-return {name:check.name,pass:!error,message:error?error.message:'Admin read access confirmed.'};
+const {error}=await supabase
+.from(check.table)
+.select(check.selectColumn||'id')
+.limit(1);
+
+return {
+name:check.name,
+pass:!error,
+message:error?error.message:'Admin read access confirmed.'
+};
+
 }catch(error){
-return {name:check.name,pass:false,message:error.message||'Request failed.'};
+return {
+name:check.name,
+pass:false,
+message:error.message||'Request failed.'
+};
 }
 }));
 
@@ -770,30 +943,49 @@ summary.innerHTML=`
 results.forEach(item=>{
 const card=document.createElement('div');
 card.className='test-card';
+
 const title=document.createElement('h3');
 title.textContent=item.name;
+
 const message=document.createElement('p');
 message.textContent=item.message;
+
 const badge=document.createElement('span');
 badge.className='test-badge '+(item.pass?'pass':'fail');
 badge.textContent=item.pass?'PASS':'ERROR';
+
 card.append(title,message,badge);
 resultBox.append(card);
 });
 
 const restricted=document.createElement('div');
 restricted.className='test-card';
-restricted.innerHTML='<h3>Mock Test Answer Keys</h3><p>Direct Admin access is restricted by the current database policies. Practice grading uses the secure database function instead.</p><span class="test-badge pending">RESTRICTED BY DESIGN</span>';
+
+restricted.innerHTML=`
+<h3>Mock Test Answer Keys</h3>
+<p>Direct Admin access is restricted by the current database policies. Practice grading uses the secure database function instead.</p>
+<span class="test-badge pending">RESTRICTED BY DESIGN</span>`;
+
 resultBox.append(restricted);
 
 const storage=document.createElement('div');
 storage.className='test-card';
-storage.innerHTML='<h3>Private Storage Buckets</h3><p>Actual student-file upload and download are not tested from Admin. Use an authorized student or teacher account for end-to-end file testing.</p><span class="test-badge pending">NOT TESTED</span>';
+
+storage.innerHTML=`
+<h3>Private Storage Buckets</h3>
+<p>Actual student-file upload and download are not tested from Admin. Use an authorized student or teacher account for end-to-end file testing.</p>
+<span class="test-badge pending">NOT TESTED</span>`;
+
 resultBox.append(storage);
 
 const rpc=document.createElement('div');
 rpc.className='test-card';
-rpc.innerHTML='<h3>Practice Test Grading</h3><p>Use the Practice Test Mode inside a mock test to test the secure grading function with actual questions.</p><span class="test-badge pending">TEST THROUGH PRACTICE MODE</span>';
+
+rpc.innerHTML=`
+<h3>Practice Test Grading</h3>
+<p>Use the Practice Test Mode inside a mock test to test the secure grading function with actual questions.</p>
+<span class="test-badge pending">TEST THROUGH PRACTICE MODE</span>`;
+
 resultBox.append(rpc);
 
 button.disabled=false;
@@ -802,21 +994,41 @@ button.textContent='Run System Tests Again';
 
 document.querySelectorAll('.tab').forEach(button=>{
 button.addEventListener('click',()=>{
-document.querySelectorAll('.tab').forEach(tab=>tab.classList.remove('active'));
+document.querySelectorAll('.tab').forEach(tab=>{
+tab.classList.remove('active');
+});
+
 button.classList.add('active');
 
-if(button.dataset.tab==='teacher'){showTeacherSimulator();return;}
-if(button.dataset.tab==='system'){runSystemTests();return;}
+if(button.dataset.tab==='teacher'){
+showTeacherSimulator();
+return;
+}
+
+if(button.dataset.tab==='system'){
+runSystemTests();
+return;
+}
+
 loadTab(button.dataset.tab);
 });
 });
 
 search.addEventListener('input',()=>{
 const term=search.value.toLowerCase().trim();
+
 const filtered=allRecords.filter(item=>[
-item.title,item.name,item.description,item.content,item.video_url,
-item.status,item.feedback,item.student_id,item.module_id
+item.title,
+item.name,
+item.description,
+item.content,
+item.video_url,
+item.status,
+item.feedback,
+item.student_id,
+item.module_id
 ].some(value=>String(value??'').toLowerCase().includes(term)));
+
 renderRecords(filtered);
 });
 
@@ -828,23 +1040,35 @@ recordsBox.style.display='grid';
 
 document.getElementById('toggle').addEventListener('click',()=>{
 sidebar.classList.toggle('collapsed');
+
 const collapsed=sidebar.classList.contains('collapsed');
 const toggle=document.getElementById('toggle');
+
 toggle.textContent=collapsed?'☰':'✕';
 toggle.setAttribute('aria-expanded',String(!collapsed));
 });
 
 document.getElementById('logout').addEventListener('click',async()=>{
 const {error}=await supabase.auth.signOut();
-if(error){alert('Unable to log out. Please try again.');return;}
+
+if(error){
+alert('Unable to log out. Please try again.');
+return;
+}
+
 window.location.href='../index.html';
 });
 
 async function verifyAdmin(){
 try{
 const {data:{session},error:sessionError}=await supabase.auth.getSession();
+
 if(sessionError)throw sessionError;
-if(!session){window.location.href='../index.html';return;}
+
+if(!session){
+window.location.href='../index.html';
+return;
+}
 
 const {data:profile,error}=await supabase
 .from('profiles')
@@ -874,12 +1098,19 @@ supabase.from('lessons').select('*')
 modules=moduleResult.data||[];
 lessons=lessonResult.data||[];
 
-if(moduleResult.error)console.error('Module loading error:',moduleResult.error);
-if(lessonResult.error)console.error('Lesson loading error:',lessonResult.error);
+if(moduleResult.error){
+console.error('Module loading error:',moduleResult.error);
+}
+
+if(lessonResult.error){
+console.error('Lesson loading error:',lessonResult.error);
+}
 
 await loadTab('modules');
+
 }catch(error){
 console.error('Admin verification error:',error);
+
 document.body.innerHTML=`
 <div style="padding:40px;text-align:center;font-family:Poppins,sans-serif">
 <h2>Unable to Verify Account</h2>
