@@ -404,63 +404,54 @@
         });
     </script>
 
-    <!-- DASHBOARD ACCESS VERIFICATION -->
+   
+<!-- DASHBOARD ACCESS VERIFICATION -->
+<script type="module">
+    import { supabase } from "../js/supabase.js";
 
-    <script type="module">
-        import { supabase } from "../js/supabase.js";
+    async function verifyDashboardAccess() {
+        try {
+            const { data: { user }, error: authError } =
+                await supabase.auth.getUser();
 
-        async function verifyDashboardAccess() {
-
-            try {
-
-                const { data: { user }, error: authError } =
-                    await supabase.auth.getUser();
-
-                if (authError || !user) {
-                    window.location.replace("../index.html");
-                    return;
-                }
-
-                const { data: profile, error: profileError } =
-                    await supabase
-                        .from("profiles")
-                        .select("role, is_developer")
-                        .eq("user_id", user.id)
-                        .maybeSingle();
-
-                if (profileError || !profile) {
-                    window.location.replace("../index.html");
-                    return;
-                }
-
-                const isDeveloper =
-                    profile.is_developer === true;
-
-                const isTeacher =
-                    profile.role?.toLowerCase() === "teacher";
-
-                if (!isDeveloper && !isTeacher) {
-                    window.location.replace("../index.html");
-                    return;
-                }
-
-                console.log("Dashboard access granted.");
-
-            } catch (error) {
-
-                console.error(
-                    "Access verification failed:",
-                    error
-                );
-
+            if (authError || !user) {
                 window.location.replace("../index.html");
-
+                return;
             }
 
-        }
+            const { data: profile, error: profileError } =
+                await supabase
+                    .from("profiles")
+                    .select("role, is_developer")
+                    .eq("user_id", user.id)
+                    .maybeSingle();
 
-        verifyDashboardAccess();
-    </script>
+            if (profileError || !profile) {
+                window.location.replace("../index.html");
+                return;
+            }
+
+            const role = profile.role?.toLowerCase();
+
+            const isAdmin = role === "admin";
+            const isTeacher = role === "teacher";
+            const isDeveloper = profile.is_developer === true;
+
+            if (!isAdmin && !isTeacher && !isDeveloper) {
+                window.location.replace("../index.html");
+                return;
+            }
+
+            console.log("Dashboard access granted:", role);
+
+        } catch (error) {
+            console.error("Access verification failed:", error);
+            window.location.replace("../index.html");
+        }
+    }
+
+    verifyDashboardAccess();
+</script>
 
 </body>
 </html>
