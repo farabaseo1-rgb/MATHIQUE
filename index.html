@@ -218,7 +218,6 @@
     </div>
   </section>
 
-
   <!-- REGISTRATION -->
   <section id="registerScreen" class="screen">
     <h2>Create Account</h2>
@@ -271,7 +270,6 @@
     </div>
   </section>
 
-
   <!-- PASSWORD RESET REQUEST -->
   <section id="resetScreen" class="screen">
     <h2>Reset Password</h2>
@@ -299,7 +297,6 @@
       </a>
     </div>
   </section>
-
 
   <!-- CREATE NEW PASSWORD -->
   <section id="newPasswordScreen" class="screen">
@@ -339,7 +336,6 @@
     </div>
   </section>
 
-
   <div
     id="message"
     class="message"
@@ -353,7 +349,6 @@
 
 </main>
 
-
 <script type="module">
 
   import { supabase } from './js/supabase.js';
@@ -361,7 +356,6 @@
   const messageBox = document.getElementById('message');
 
   let recoveryMode = false;
-
 
   // SCREEN NAVIGATION
   window.showScreen = function(screenId) {
@@ -377,7 +371,6 @@
 
   };
 
-
   // MESSAGE
   function showMessage(message, type) {
 
@@ -385,7 +378,6 @@
     messageBox.className = 'message ' + type;
 
   }
-
 
   // BUTTON LOADING
   function setLoading(form, loading) {
@@ -400,13 +392,11 @@
 
   }
 
-
   document.querySelectorAll('form button[type="submit"]').forEach(button => {
 
     button.dataset.originalText = button.textContent;
 
   });
-
 
   // REGISTRATION
   document.getElementById('registerForm').addEventListener('submit', async event => {
@@ -416,21 +406,14 @@
     const form = event.currentTarget;
 
     const email = document.getElementById('registerEmail').value.trim();
-
     const teacherId = document.getElementById('teacherId').value.trim();
-
     const password = document.getElementById('registerPassword').value;
-
     const confirmPassword = document.getElementById('confirmPassword').value;
 
-
     if (password !== confirmPassword) {
-
       showMessage('Passwords do not match.', 'error');
       return;
-
     }
-
 
     setLoading(form, true);
 
@@ -453,9 +436,7 @@
 
       });
 
-
       if (error) throw error;
-
 
       showMessage(
         'Registration submitted! Check your email for a confirmation link if email confirmation is enabled.',
@@ -476,8 +457,6 @@
 
   });
 
-
-
   // LOGIN
   document.getElementById('loginForm').addEventListener('submit', async event => {
 
@@ -486,9 +465,7 @@
     const form = event.currentTarget;
 
     const email = document.getElementById('loginEmail').value.trim();
-
     const password = document.getElementById('loginPassword').value;
-
 
     setLoading(form, true);
 
@@ -501,9 +478,7 @@
 
       });
 
-
       if (error) throw error;
-
 
       const { data: profile, error: profileError } = await supabase
 
@@ -515,45 +490,36 @@
 
         .single();
 
-
       if (profileError || !profile) {
-
         throw new Error('Unable to verify account access.');
-
       }
 
-
-      // DEVELOPER ACCESS
-      if (profile.is_developer === true) {
-
-        window.location.href = './teacher/dashboard.html';
-        return;
-
-      }
-
+      // NORMALIZE ROLE
+      const role = profile.role?.trim().toLowerCase();
 
       // ROLE REDIRECT
-      const role = profile.role?.toLowerCase();
+      // ADMIN FIRST: admin accounts must go to Admin Dashboard.
+      if (role === 'admin') {
 
-
-      if (role === 'student') {
-
-        window.location.href = './student/dashboard.html';
+        window.location.href = './admin/dashboard.html';
 
       } else if (role === 'teacher') {
 
         window.location.href = './teacher/dashboard.html';
 
-      } else if (role === 'admin') {
+      } else if (role === 'student') {
 
-        window.location.href = './admin/dashboard.html';
+        window.location.href = './student/dashboard.html';
+
+      } else if (profile.is_developer === true) {
+
+        window.location.href = './teacher/dashboard.html';
 
       } else {
 
-        throw new Error('Unknown account role.');
+        throw new Error('Unknown account role: ' + role);
 
       }
-
 
     } catch (error) {
 
@@ -567,8 +533,6 @@
 
   });
 
-
-
   // SEND PASSWORD RESET EMAIL
   document.getElementById('resetForm').addEventListener('submit', async event => {
 
@@ -577,7 +541,6 @@
     const form = event.currentTarget;
 
     const email = document.getElementById('resetEmail').value.trim();
-
 
     setLoading(form, true);
 
@@ -589,15 +552,12 @@
 
       });
 
-
       if (error) throw error;
-
 
       showMessage(
         'If an account exists for that email, a password-reset link will be sent. Please check your inbox.',
         'success'
       );
-
 
     } catch (error) {
 
@@ -610,8 +570,6 @@
     }
 
   });
-
-
 
   // DETECT PASSWORD RECOVERY
   supabase.auth.onAuthStateChange((event, session) => {
@@ -631,8 +589,6 @@
 
   });
 
-
-
   // UPDATE NEW PASSWORD
   document.getElementById('newPasswordForm').addEventListener('submit', async event => {
 
@@ -641,9 +597,7 @@
     const form = event.currentTarget;
 
     const password = document.getElementById('newPassword').value;
-
     const confirmPassword = document.getElementById('confirmNewPassword').value;
-
 
     if (!recoveryMode) {
 
@@ -656,14 +610,12 @@
 
     }
 
-
     if (password !== confirmPassword) {
 
       showMessage('Passwords do not match.', 'error');
       return;
 
     }
-
 
     setLoading(form, true);
 
@@ -675,9 +627,7 @@
 
       });
 
-
       if (error) throw error;
-
 
       recoveryMode = false;
 
@@ -685,14 +635,12 @@
 
       await supabase.auth.signOut();
 
-
       window.showScreen('loginScreen');
 
       showMessage(
         'Your password has been updated successfully! You can now log in using your new password.',
         'success'
       );
-
 
     } catch (error) {
 
@@ -705,8 +653,6 @@
     }
 
   });
-
-
 
   // CHECK EXISTING RECOVERY SESSION
   const { data: { session } } = await supabase.auth.getSession();
@@ -728,7 +674,6 @@
   }
 
 </script>
-
 
 <!-- MATHIQUE OFFLINE MODE REGISTRATION -->
 <script>
