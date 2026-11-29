@@ -23,13 +23,7 @@ body {
     background-color: #174b35;
     background-image:
         radial-gradient(ellipse at 50% 50%, rgba(50,100,68,.35), transparent 70%),
-        repeating-linear-gradient(
-            115deg,
-            rgba(255,255,255,.012) 0px,
-            rgba(255,255,255,.012) 1px,
-            transparent 1px,
-            transparent 5px
-        ),
+        repeating-linear-gradient(115deg, rgba(255,255,255,.012) 0px, rgba(255,255,255,.012) 1px, transparent 1px, transparent 5px),
         linear-gradient(135deg, #103b2b, #1d563b 55%, #16442f);
     overflow-x: hidden;
 }
@@ -42,8 +36,6 @@ body {
     position: relative;
     isolation: isolate;
 }
-
-/* CHALKBOARD DOODLES */
 
 .doodles {
     position: absolute;
@@ -60,38 +52,11 @@ body {
     user-select: none;
 }
 
-.d1 {
-    left: 3%;
-    top: 20%;
-    font-size: 105px;
-    transform: rotate(-12deg);
-}
-
-.d2 {
-    right: 5%;
-    top: 18%;
-    font-size: 100px;
-}
-
-.d3 {
-    left: 4%;
-    bottom: 15%;
-    font-size: 95px;
-}
-
-.d4 {
-    right: 8%;
-    bottom: 17%;
-    font-size: 75px;
-}
-
-.d5 {
-    right: 20%;
-    top: 12%;
-    font-size: 60px;
-}
-
-/* HEADER */
+.d1 { left: 3%; top: 20%; font-size: 105px; transform: rotate(-12deg); }
+.d2 { right: 5%; top: 18%; font-size: 100px; }
+.d3 { left: 4%; bottom: 15%; font-size: 95px; }
+.d4 { right: 8%; bottom: 17%; font-size: 75px; }
+.d5 { right: 20%; top: 12%; font-size: 60px; }
 
 header {
     display: flex;
@@ -147,7 +112,7 @@ header {
     color: #174b35;
 }
 
-/* CENTERED WELCOME */
+/* CENTERED CHALK WELCOME */
 
 .welcome {
     text-align: center;
@@ -171,8 +136,6 @@ header {
     color: #f1f0d9;
 }
 
-/* MAIN LAYOUT */
-
 .content {
     width: 100%;
     max-width: 1250px;
@@ -186,7 +149,7 @@ header {
     z-index: 1;
 }
 
-/* WHITE EGG CARD */
+/* EGG CARD */
 
 .egg-card {
     background: #fffbea;
@@ -234,13 +197,7 @@ header {
     height: 195px;
     position: relative;
     border-radius: 49% 49% 46% 46% / 57% 57% 43% 43%;
-    background: linear-gradient(
-        145deg,
-        #ffda79 5%,
-        #ffb34d 48%,
-        #f18c69 85%,
-        #d96c7d
-    );
+    background: linear-gradient(145deg, #ffda79 5%, #ffb34d 48%, #f18c69 85%, #d96c7d);
     border: 5px solid #bd793c;
     box-shadow:
         inset -13px -10px 18px rgba(177,85,49,.2),
@@ -321,7 +278,7 @@ header {
     line-height: 1.6;
 }
 
-/* OUTLINED POINTS CARD */
+/* POINTS CARD */
 
 .points-card {
     border: 3px solid #d6e8b7;
@@ -374,7 +331,7 @@ header {
     transform: rotate(-5deg);
 }
 
-/* GET STARTED AND FOOTER */
+/* GET STARTED */
 
 .get-started {
     display: block;
@@ -513,6 +470,10 @@ footer {
     }
 }
 </style>
+
+<!-- Separate chalk-style CSS file -->
+<link rel="stylesheet" href="../assets/css/welcome.css">
+
 </head>
 
 <body>
@@ -546,7 +507,6 @@ footer {
 <main class="content">
 
     <section class="egg-card">
-
         <div class="card-heading">
             <div class="heading-line"></div>
             <span class="heading-egg">🥚</span>
@@ -569,7 +529,6 @@ footer {
         <div class="reward-box" id="rewardBox">
             🎁 Your reward message will appear here.
         </div>
-
     </section>
 
     <aside class="points-card">
