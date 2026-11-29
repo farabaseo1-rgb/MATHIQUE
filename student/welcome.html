@@ -282,6 +282,7 @@ button:hover {
 
 </div>
 
+
 <script type="module">
 import { supabase } from '../js/supabase.js';
 
@@ -296,16 +297,9 @@ const rewardPoints = document.getElementById('rewardPoints');
 const totalPoints = document.getElementById('totalPoints');
 
 let currentUser = null;
-
-function showError(message) {
-    eggStatus.textContent = message;
-    hatchBtn.disabled = true;
-    hatchBtn.textContent = 'UNAVAILABLE';
-}
+let previewMode = false;
 
 function displayReward(reward) {
-    if (!reward) return;
-
     rewardBox.style.display = 'block';
 
     if (reward.reward_type === 'points') {
@@ -319,23 +313,51 @@ function displayReward(reward) {
     rewardMessage.textContent = reward.reward_message;
 }
 
-async function loadTotalPoints() {
-    const { data, error } = await supabase
-        .from('daily_egg_rewards')
-        .select('points')
-        .eq('user_id', currentUser.id);
+function enablePreviewMode() {
+    previewMode = true;
 
-    if (error) {
-        console.error('Points error:', error);
+    studentName.textContent = 'Student';
+    totalPoints.textContent = 'Total Points: Preview Only';
+
+    egg.textContent = '🥚';
+    eggStatus.textContent = 'Preview Mode — Try the Mystery Egg!';
+    hatchBtn.textContent = 'HATCH MY EGG';
+    hatchBtn.disabled = false;
+
+    const previewLabel = document.createElement('p');
+    previewLabel.textContent = 'PREVIEW MODE';
+    previewLabel.style.cssText =
+        'color:#a17b35;font-size:12px;font-weight:800;margin-top:12px;letter-spacing:2px;';
+
+    document.querySelector('.welcome-card').prepend(previewLabel);
+}
+
+async function loadLivePage() {
+    const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        enablePreviewMode();
         return;
     }
 
-    const total = (data || []).reduce(
-        (sum, item) => sum + Number(item.points || 0),
-        0
-    );
+    currentUser = sessionData.session.user;
 
-    totalPoints.textContent = `Total Points: ${total}`;
+    const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('full_name, role')
+        .eq('user_id', currentUser.id)
+        .single();
+
+    if (error || !profile || profile.role !== 'student') {
+        enablePreviewMode();
+        return;
+    }
+
+    studentName.textContent = profile.full_name || 'Student';
+
+    await loadDailyEgg();
+    await loadTotalPoints();
 }
 
 async function loadDailyEgg() {
@@ -347,8 +369,8 @@ async function loadDailyEgg() {
         .limit(1);
 
     if (error) {
-        console.error(error);
-        showError('Unable to load your daily egg. Please refresh.');
+        eggStatus.textContent = 'Unable to load daily egg.';
+        hatchBtn.disabled = true;
         return;
     }
 
@@ -363,7 +385,7 @@ async function loadDailyEgg() {
     if (todaysReward) {
         egg.textContent = '🐣';
         displayReward(todaysReward);
-        eggStatus.textContent = 'You have already hatched your egg today. Come back tomorrow!';
+        eggStatus.textContent = 'Already hatched today. Come back tomorrow!';
         hatchBtn.textContent = 'ALREADY HATCHED';
         hatchBtn.disabled = true;
     } else {
@@ -374,48 +396,57 @@ async function loadDailyEgg() {
     }
 }
 
-async function initializePage() {
-    const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
+async function loadTotalPoints() {
+    const { data, error } = await supabase
+        .from('daily_egg_rewards')
+        .select('points')
+        .eq('user_id', currentUser.id);
 
-    if (sessionError || !sessionData.session) {
-        window.location.href = '../index.html';
-        return;
+    if (!error) {
+        const total = (data || []).reduce(
+            (sum, item) => sum + Number(item.points || 0),
+            0
+        );
+
+        totalPoints.textContent = `Total Points: ${total}`;
     }
-
-    currentUser = sessionData.session.user;
-
-    const { data: profile, error } = await supabase
-        .from('profiles')
-        .select('full_name, role')
-        .eq('user_id', currentUser.id)
-        .single();
-
-    if (error || !profile || profile.role !== 'student') {
-        window.location.href = '../index.html';
-        return;
-    }
-
-    studentName.textContent = profile.full_name || 'Student';
-
-    await loadDailyEgg();
-    await loadTotalPoints();
 }
 
 hatchBtn.addEventListener('click', async () => {
+    if (previewMode) {
+        hatchBtn.disabled = true;
+        hatchBtn.textContent = 'HATCHING...';
+        egg.classList.add('shaking');
+
+        setTimeout(() => {
+            egg.classList.remove('shaking');
+            egg.classList.add('hatched');
+            egg.textContent = '🐣';
+
+            displayReward({
+                reward_type: 'motivation',
+                points: 0,
+                reward_message: 'Small progress is still progress. Keep learning!'
+            });
+
+            eggStatus.textContent = 'Preview complete! No reward was saved.';
+            hatchBtn.textContent = 'PREVIEW ONLY';
+        }, 1000);
+
+        return;
+    }
+
     if (!currentUser || hatchBtn.disabled) return;
 
     hatchBtn.disabled = true;
     hatchBtn.textContent = 'HATCHING...';
     egg.classList.add('shaking');
-    eggStatus.textContent = 'Your surprise is being revealed...';
 
     const { data, error } = await supabase.rpc('hatch_daily_egg');
 
     egg.classList.remove('shaking');
 
     if (error) {
-        console.error(error);
         eggStatus.textContent = error.message;
         hatchBtn.textContent = 'TRY AGAIN';
         hatchBtn.disabled = false;
@@ -425,7 +456,7 @@ hatchBtn.addEventListener('click', async () => {
     const reward = Array.isArray(data) ? data[0] : data;
 
     if (!reward) {
-        eggStatus.textContent = 'No reward was returned. Please refresh.';
+        eggStatus.textContent = 'No reward returned. Please refresh.';
         hatchBtn.textContent = 'TRY AGAIN';
         hatchBtn.disabled = false;
         return;
@@ -433,7 +464,6 @@ hatchBtn.addEventListener('click', async () => {
 
     egg.classList.add('hatched');
     egg.textContent = '🐣';
-
     displayReward(reward);
 
     eggStatus.textContent = 'Your daily mystery egg has been hatched!';
@@ -443,10 +473,20 @@ hatchBtn.addEventListener('click', async () => {
 });
 
 document.getElementById('startBtn').addEventListener('click', () => {
+    if (previewMode) {
+        alert('Preview Mode: Please log in as a student to access the dashboard.');
+        return;
+    }
+
     window.location.href = './dashboard.html';
 });
 
 document.getElementById('logoutBtn').addEventListener('click', async () => {
+    if (previewMode) {
+        window.location.href = '../index.html';
+        return;
+    }
+
     const { error } = await supabase.auth.signOut();
 
     if (error) {
@@ -457,7 +497,7 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
     window.location.href = '../index.html';
 });
 
-initializePage();
+loadLivePage();
 </script>
 
 </body>
