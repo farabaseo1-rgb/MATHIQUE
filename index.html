@@ -498,7 +498,6 @@
       const role = profile.role?.trim().toLowerCase();
 
       // ROLE REDIRECT
-      // ADMIN FIRST: admin accounts must go to Admin Dashboard.
       if (role === 'admin') {
 
         window.location.href = './admin/dashboard.html';
@@ -509,7 +508,8 @@
 
       } else if (role === 'student') {
 
-        window.location.href = './student/dashboard.html';
+        // STUDENTS NOW GO TO THE NEW WELCOME PAGE
+        window.location.href = './student/welcome.html';
 
       } else if (profile.is_developer === true) {
 
