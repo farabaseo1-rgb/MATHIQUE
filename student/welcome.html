@@ -19,119 +19,256 @@
 body {
     font-family: 'Poppins', sans-serif;
     min-height: 100vh;
-    background: linear-gradient(120deg, #173d2d, #527c5c, #e8edcf);
-    color: #fffef5;
+    color: #fff9df;
+    background:
+        radial-gradient(ellipse at 75% 80%, rgba(174,190,111,.28), transparent 42%),
+        radial-gradient(ellipse at 15% 20%, rgba(5,48,31,.5), transparent 45%),
+        linear-gradient(125deg, #103d2b, #24583e 55%, #527c55);
     overflow-x: hidden;
 }
 
 .page {
     min-height: 100vh;
+    position: relative;
+    padding: 25px 3%;
     display: flex;
     flex-direction: column;
-    padding: 25px 5%;
+    overflow: hidden;
 }
+
+/* CHALKBOARD DECORATIONS */
+
+.doodle {
+    position: absolute;
+    color: rgba(230,241,205,.17);
+    font-weight: 500;
+    pointer-events: none;
+    user-select: none;
+}
+
+.doodle-one {
+    left: 3%;
+    top: 23%;
+    font-size: 100px;
+    transform: rotate(-15deg);
+}
+
+.doodle-two {
+    right: 5%;
+    top: 24%;
+    font-size: 95px;
+}
+
+.doodle-three {
+    left: 4%;
+    bottom: 17%;
+    font-size: 100px;
+}
+
+.doodle-four {
+    right: 9%;
+    bottom: 18%;
+    font-size: 75px;
+}
+
+/* HEADER */
 
 header {
+    width: 100%;
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    position: relative;
+    z-index: 2;
+}
+
+.brand {
+    display: flex;
     align-items: center;
+    gap: 12px;
 }
 
-.logo {
-    font-size: 27px;
-    font-weight: 800;
-    letter-spacing: 2px;
-}
-
-.logo small {
-    display: block;
-    font-size: 9px;
-    letter-spacing: 2px;
-    font-weight: 500;
-}
-
-.preview {
-    background: rgba(255,255,255,.17);
-    border: 1px solid rgba(255,255,255,.3);
-    padding: 8px 17px;
-    border-radius: 30px;
-    font-size: 12px;
-}
-
-.main-layout {
-    flex: 1;
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    border: 4px solid #fff6d9;
+    border-radius: 10px;
     display: grid;
-    grid-template-columns: 1fr 1.7fr 1fr;
-    align-items: center;
-    gap: 35px;
-    padding: 35px 0;
+    place-items: center;
+    font-size: 25px;
+    color: #fff6d9;
 }
 
-.welcome-section h1 {
-    font-size: clamp(28px, 3vw, 43px);
-    line-height: 1.2;
+.brand-name {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    line-height: 1.1;
+}
+
+.brand-subtitle {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+}
+
+.logout-btn {
+    padding: 12px 25px;
+    border: 2px solid #fff5d9;
+    border-radius: 35px;
+    background: transparent;
+    color: #fff5d9;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.logout-btn:hover {
+    background: #fff5d9;
+    color: #204d35;
+}
+
+/* WELCOME */
+
+.welcome {
+    text-align: center;
+    margin: 12px auto 32px;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome h1 {
+    font-size: clamp(30px, 4vw, 55px);
+    font-weight: 800;
+    line-height: 1.25;
+    color: #fff8dc;
+}
+
+.welcome p {
+    font-size: clamp(13px, 1.5vw, 18px);
+    margin-top: 8px;
+    color: #f2f2df;
+}
+
+/* MAIN CONTENT */
+
+.content {
+    width: 100%;
+    max-width: 1250px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 2.6fr) minmax(220px, .95fr);
+    gap: 25px;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+/* MYSTERY EGG CARD */
+
+.egg-card {
+    background: #fffbea;
+    color: #28563a;
+    border-radius: 38px;
+    padding: 25px 30px 20px;
+    text-align: center;
+    box-shadow: 0 18px 45px rgba(0,0,0,.2);
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 17px;
     margin-bottom: 15px;
 }
 
-.welcome-section p {
-    font-size: 14px;
-    line-height: 1.8;
-    opacity: .9;
+.card-heading h2 {
+    font-size: clamp(21px, 2.4vw, 34px);
+    font-weight: 800;
 }
 
-.logout {
-    margin-top: 30px;
-    border: 1px solid rgba(255,255,255,.7);
-    color: white;
-    background: transparent;
-    border-radius: 25px;
-    padding: 10px 24px;
-    cursor: pointer;
-    font-family: inherit;
+.heading-line {
+    height: 2px;
+    background: #dce4bd;
+    flex: 1;
+    max-width: 140px;
 }
 
-.center-section {
+.heading-egg {
+    font-size: 32px;
+}
+
+.egg-stage {
+    min-height: 220px;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
+    position: relative;
+    background: radial-gradient(ellipse, #fff4cf 0%, #fffbea 68%);
 }
 
-.center-section h2 {
-    font-size: 25px;
-    margin-bottom: 12px;
+.egg-art {
+    width: 155px;
+    height: 195px;
+    position: relative;
+    border-radius: 49% 49% 46% 46% / 57% 57% 43% 43%;
+    background: linear-gradient(145deg, #ffd66c 5%, #ffae45 48%, #ed8d63 85%, #d96b78);
+    border: 5px solid #bd793c;
+    box-shadow:
+        inset -13px -10px 18px rgba(177,85,49,.2),
+        inset 12px 10px 20px rgba(255,255,255,.35),
+        0 12px 15px rgba(93,83,39,.16);
+    animation: eggFloat 3s ease-in-out infinite;
 }
 
-.egg {
-    font-size: clamp(130px, 17vw, 210px);
-    line-height: 1.3;
-    filter: drop-shadow(0 18px 15px rgba(0,0,0,.22));
-    animation: float 3s ease-in-out infinite;
+.egg-art::before {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 43px;
+    top: 24px;
+    right: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.5);
+    transform: rotate(-25deg);
 }
 
-@keyframes float {
+.egg-art::after {
+    content: "✦";
+    position: absolute;
+    color: #ffc94e;
+    font-size: 35px;
+    left: -65px;
+    top: 35px;
+    text-shadow: 95px -35px #ffc94e, 125px 45px #ffc94e;
+}
+
+@keyframes eggFloat {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-13px); }
+    50% { transform: translateY(-9px); }
 }
 
 .hatch-btn {
+    min-width: 300px;
     margin-top: 10px;
-    padding: 15px 42px;
+    padding: 17px 30px;
     border: none;
-    border-radius: 35px;
-    background: #fffef5;
-    color: #245337;
+    border-radius: 40px;
+    background: #20563a;
+    color: #fff9df;
     font-family: inherit;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 800;
     letter-spacing: 1px;
     cursor: pointer;
-    box-shadow: 0 7px 20px rgba(0,0,0,.18);
+    box-shadow: 0 7px 14px rgba(0,0,0,.14);
     transition: .2s;
 }
 
 .hatch-btn:hover {
+    background: #17462e;
     transform: translateY(-3px);
 }
 
@@ -141,115 +278,210 @@ header {
     transform: none;
 }
 
+.card-description {
+    margin-top: 10px;
+    font-weight: 700;
+    font-size: 15px;
+}
+
 .reward-box {
-    margin-top: 25px;
-    width: 100%;
-    max-width: 480px;
-    min-height: 75px;
-    padding: 17px 22px;
-    border-radius: 15px;
-    background: rgba(255,255,255,.15);
-    border: 1px solid rgba(255,255,255,.25);
-    font-size: 13px;
-    line-height: 1.7;
+    margin-top: 15px;
+    padding: 15px 18px;
+    background: #e7edca;
+    border-radius: 30px;
+    color: #315d3d;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
 }
 
-.points-section {
-    justify-self: end;
+/* POINTS CARD */
+
+.points-card {
+    border: 3px solid rgba(210,233,169,.65);
+    border-radius: 30px;
+    padding: 25px 20px;
     text-align: center;
-    background: rgba(255,255,255,.14);
-    border: 1px solid rgba(255,255,255,.25);
-    padding: 28px 35px;
-    border-radius: 20px;
-    min-width: 175px;
+    background: rgba(224,239,188,.12);
+    color: #fff8dc;
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
-.points-section p {
-    font-size: 12px;
-    letter-spacing: 1px;
+.trophy {
+    font-size: 53px;
+    margin-bottom: 8px;
+}
+
+.points-card h3 {
+    font-size: 20px;
+    font-weight: 800;
 }
 
 .points-number {
-    font-size: 42px;
+    font-size: 82px;
+    line-height: 1.35;
     font-weight: 800;
-    margin-top: 8px;
 }
+
+.points-line {
+    width: 90%;
+    height: 1px;
+    background: rgba(255,255,255,.35);
+    margin: 5px 0 12px;
+}
+
+.points-card p {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.points-underline {
+    width: 65px;
+    height: 5px;
+    border-radius: 10px;
+    background: #f4ca4f;
+    margin-top: 10px;
+    transform: rotate(-5deg);
+}
+
+/* FOOTER */
 
 footer {
+    max-width: 1550px;
+    width: 100%;
+    margin: 25px auto 0;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 20px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255,255,255,.25);
+    justify-content: center;
+    gap: 25px;
+    position: relative;
+    z-index: 1;
 }
 
-footer p {
-    font-size: 10px;
-    letter-spacing: 1.5px;
+.footer-line {
+    height: 2px;
+    background: rgba(255,249,223,.65);
+    flex: 1;
+}
+
+.footer-text {
+    font-size: 12px;
+    letter-spacing: 4px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .get-started {
-    background: #fffef5;
-    color: #245337;
+    display: block;
+    margin: 25px auto 0;
+    padding: 16px 40px;
     border: none;
-    padding: 12px 27px;
-    border-radius: 30px;
+    border-radius: 40px;
+    background: #fff7dc;
+    color: #28563a;
     font-family: inherit;
+    font-size: 17px;
     font-weight: 800;
     cursor: pointer;
+    transition: .2s;
+    position: relative;
+    z-index: 1;
 }
 
-@media (max-width: 850px) {
-    .main-layout {
-        grid-template-columns: 1fr 1fr;
-        gap: 25px;
+.get-started:hover {
+    transform: translateY(-3px);
+    background: #f4e9bd;
+}
+
+@media (max-width: 900px) {
+    .content {
+        grid-template-columns: 1fr;
+        max-width: 650px;
     }
 
-    .center-section {
-        grid-column: 1 / -1;
-        grid-row: 1;
+    .points-card {
+        min-height: 200px;
     }
 
-    .welcome-section {
-        grid-column: 1;
+    .points-number {
+        font-size: 60px;
     }
 
-    .points-section {
-        grid-column: 2;
-        justify-self: end;
+    .welcome {
+        margin-top: 30px;
     }
 }
 
 @media (max-width: 550px) {
     .page {
-        padding: 20px;
+        padding: 18px 15px;
     }
 
-    .main-layout {
-        display: flex;
-        flex-direction: column;
-        gap: 30px;
+    .brand-name {
+        font-size: 21px;
     }
 
-    .center-section {
-        order: 1;
+    .brand-subtitle {
+        font-size: 8px;
     }
 
-    .welcome-section {
-        order: 2;
-        text-align: center;
+    .brand-icon {
+        width: 38px;
+        height: 38px;
     }
 
-    .points-section {
-        order: 3;
-        justify-self: center;
-        width: 100%;
+    .logout-btn {
+        padding: 9px 13px;
+        font-size: 11px;
+    }
+
+    .welcome {
+        margin: 35px auto 25px;
+    }
+
+    .egg-card {
+        padding: 22px 15px;
+        border-radius: 25px;
+    }
+
+    .heading-line {
+        max-width: 35px;
+    }
+
+    .egg-stage {
+        min-height: 190px;
+    }
+
+    .egg-art {
+        width: 125px;
+        height: 160px;
+    }
+
+    .hatch-btn {
+        min-width: 0;
+        width: 90%;
+        font-size: 14px;
+    }
+
+    .points-card {
+        min-height: 180px;
     }
 
     footer {
-        flex-direction: column;
-        text-align: center;
+        gap: 10px;
+    }
+
+    .footer-text {
+        font-size: 8px;
+        letter-spacing: 2px;
+    }
+
+    .doodle {
+        opacity: .5;
     }
 }
 </style>
@@ -258,47 +490,72 @@ footer p {
 <body>
 <div class="page">
 
+<div class="doodle doodle-one">∑</div>
+<div class="doodle doodle-two">π</div>
+<div class="doodle doodle-three">△</div>
+<div class="doodle doodle-four">√</div>
+
 <header>
-    <div class="logo">
-        MATHIQUE
-        <small>MATHEMATICS LEARNING DATABASE</small>
+    <div class="brand">
+        <div class="brand-icon">▦</div>
+        <div>
+            <div class="brand-name">MATHIQUE</div>
+            <div class="brand-subtitle">MATHEMATICS LEARNING DATABASE</div>
+        </div>
     </div>
-    <div class="preview" id="modeLabel">Loading...</div>
+
+    <button class="logout-btn" id="logoutBtn">↪ LOG OUT</button>
 </header>
 
-<main class="main-layout">
+<section class="welcome">
+    <h1 id="welcomeName">Welcome, Student!</h1>
+    <p>Your learning journey continues here. Make today count!</p>
+</section>
 
-    <section class="welcome-section">
-        <h1 id="welcomeName">Welcome, Student!</h1>
-        <p>
-            Every great achievement starts with a little curiosity.
-            Your next learning adventure begins here!
-        </p>
-        <button class="logout" id="logoutBtn">LOG OUT</button>
-    </section>
+<main class="content">
 
-    <section class="center-section">
-        <h2>Your Mystery Egg Awaits!</h2>
-        <div class="egg" id="egg">🥚</div>
-        <button class="hatch-btn" id="hatchBtn">HATCH MY EGG</button>
+    <section class="egg-card">
+        <div class="card-heading">
+            <div class="heading-line"></div>
+            <span class="heading-egg">🥚</span>
+            <h2>Daily Mystery Egg</h2>
+            <div class="heading-line"></div>
+        </div>
+
+        <div class="egg-stage">
+            <div class="egg-art" id="eggArt"></div>
+        </div>
+
+        <button class="hatch-btn" id="hatchBtn">
+            🥚 HATCH MY EGG
+        </button>
+
+        <p class="card-description">Discover your surprise for today!</p>
 
         <div class="reward-box" id="rewardBox">
-            Your surprise is waiting inside.
-            Hatch your egg to discover your reward!
+            🎁 Your reward message will appear here.
         </div>
     </section>
 
-    <section class="points-section">
-        <p>TOTAL POINTS</p>
+    <aside class="points-card">
+        <div class="trophy">🏆</div>
+        <h3>TOTAL POINTS</h3>
         <div class="points-number" id="points">0</div>
+        <div class="points-line"></div>
         <p>Keep learning!</p>
-    </section>
+        <div class="points-underline"></div>
+    </aside>
 
 </main>
 
+<button class="get-started" id="getStartedBtn">
+    GET STARTED →
+</button>
+
 <footer>
-    <p>MATHEMATICS LEARNING DATABASE</p>
-    <button class="get-started" id="getStartedBtn">GET STARTED →</button>
+    <div class="footer-line"></div>
+    <div class="footer-text">MATHEMATICS LEARNING DATABASE</div>
+    <div class="footer-line"></div>
 </footer>
 
 </div>
@@ -310,7 +567,7 @@ let previewMode = true;
 let alreadyHatched = false;
 let totalPoints = 0;
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 const messages = [
     "Believe in yourself. Every small step brings you closer to success!",
@@ -322,7 +579,6 @@ const messages = [
 
 function showPreview() {
     previewMode = true;
-    $('modeLabel').textContent = 'PREVIEW MODE';
     $('welcomeName').textContent = 'Welcome, Student!';
     $('points').textContent = '0';
 }
@@ -337,7 +593,8 @@ async function initializePage() {
             return;
         }
 
-        const { data: { session }, error } = await supabase.auth.getSession();
+        const { data: { session }, error } =
+            await supabase.auth.getSession();
 
         if (error || !session) {
             showPreview();
@@ -358,8 +615,8 @@ async function initializePage() {
         }
 
         previewMode = false;
-        $('modeLabel').textContent = 'STUDENT MODE';
-        $('welcomeName').textContent = 'Welcome, ' + (profile.full_name || 'Student') + '!';
+        $('welcomeName').textContent =
+            'Welcome, ' + (profile.full_name || 'Student') + '!';
 
         await loadDailyReward();
         await loadPoints();
@@ -418,13 +675,18 @@ async function loadPoints() {
 }
 
 function displayReward(reward) {
-    $('egg').textContent = '🥚';
-    if (reward.points > 0) {
+    $('eggArt').style.animation = 'none';
+    $('eggArt').style.background =
+        'linear-gradient(145deg, #ffe68a, #f5ad55, #e68c75)';
+
+    if (Number(reward.points) > 0) {
         $('rewardBox').textContent =
-            '🎉 Congratulations! You earned ' + reward.points + ' points!';
+            '🎉 Congratulations! You earned ' +
+            reward.points + ' points!';
     } else {
         $('rewardBox').textContent =
-            '✨ ' + (reward.reward_message || 'Keep learning and believing in yourself!');
+            '✨ ' + (reward.reward_message ||
+            'Keep learning and believing in yourself!');
     }
 }
 
@@ -435,24 +697,31 @@ async function hatchEgg() {
     $('hatchBtn').textContent = 'HATCHING...';
 
     if (previewMode || !currentUser) {
-        const message = messages[Math.floor(Math.random() * messages.length)];
-        $('egg').textContent = '🐣';
+        const message =
+            messages[Math.floor(Math.random() * messages.length)];
+
+        $('eggArt').style.animation = 'none';
+        $('eggArt').style.background =
+            'linear-gradient(145deg, #ffe68a, #f5ad55, #e68c75)';
+
         $('rewardBox').textContent = '✨ ' + message;
         $('hatchBtn').textContent = 'PREVIEW HATCHED';
         return;
     }
 
     try {
-        const { data, error } = await supabase.rpc('hatch_daily_egg');
+        const { data, error } =
+            await supabase.rpc('hatch_daily_egg');
 
         if (error) throw error;
 
         const reward = Array.isArray(data) ? data[0] : data;
 
-        if (!reward) throw new Error('No reward was returned.');
+        if (!reward) {
+            throw new Error('No reward was returned.');
+        }
 
         alreadyHatched = true;
-        $('egg').textContent = '🐣';
         displayReward(reward);
         $('hatchBtn').textContent = 'ALREADY HATCHED TODAY';
 
@@ -460,8 +729,10 @@ async function hatchEgg() {
 
     } catch (error) {
         console.error(error);
+
         $('rewardBox').textContent =
             'Unable to hatch your egg right now. Please try again later.';
+
         $('hatchBtn').disabled = false;
         $('hatchBtn').textContent = 'TRY AGAIN';
     }
