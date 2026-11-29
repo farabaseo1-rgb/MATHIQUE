@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MATHIQUE | Welcome</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -18,213 +19,120 @@
 body {
     font-family: 'Poppins', sans-serif;
     min-height: 100vh;
-    background: linear-gradient(135deg, #173d2d, #315d45, #66866a, #d4c99b);
-    background-attachment: fixed;
-    color: #fffef8;
+    background: linear-gradient(120deg, #173d2d, #527c5c, #e8edcf);
+    color: #fffef5;
+    overflow-x: hidden;
 }
 
 .page {
     min-height: 100vh;
-    width: 100%;
-    padding: 30px 5%;
     display: flex;
     flex-direction: column;
-    position: relative;
-    overflow: hidden;
+    padding: 25px 5%;
 }
 
-.page::before,
-.page::after {
-    content: "";
-    position: fixed;
-    border-radius: 50%;
-    background: rgba(255,255,255,.06);
-    pointer-events: none;
-}
-
-.page::before {
-    width: 400px;
-    height: 400px;
-    top: -180px;
-    right: -100px;
-}
-
-.page::after {
-    width: 350px;
-    height: 350px;
-    bottom: -180px;
-    left: -100px;
-}
-
-.header {
+header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    position: relative;
-    z-index: 1;
 }
 
-.brand {
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: 6px;
-    color: #f1e4b9;
-}
-
-.preview-label {
-    display: none;
-    background: rgba(245,236,210,.18);
-    color: #fff0bd;
-    border: 1px solid rgba(255,240,189,.5);
-    padding: 7px 16px;
-    border-radius: 30px;
-    font-size: 10px;
+.logo {
+    font-size: 27px;
     font-weight: 800;
     letter-spacing: 2px;
+}
+
+.logo small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 500;
+}
+
+.preview {
+    background: rgba(255,255,255,.17);
+    border: 1px solid rgba(255,255,255,.3);
+    padding: 8px 17px;
+    border-radius: 30px;
+    font-size: 12px;
 }
 
 .main-layout {
     flex: 1;
     display: grid;
-    grid-template-columns: minmax(180px, 1fr) minmax(320px, 1.7fr) minmax(180px, 1fr);
+    grid-template-columns: 1fr 1.7fr 1fr;
     align-items: center;
-    gap: 30px;
-    width: 100%;
-    max-width: 1400px;
-    margin: 30px auto;
-    position: relative;
-    z-index: 1;
+    gap: 35px;
+    padding: 35px 0;
 }
 
-.side {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 18px;
-}
-
-.left-side {
-    text-align: left;
-    align-items: flex-start;
-}
-
-.right-side {
-    text-align: right;
-    align-items: flex-end;
-}
-
-.welcome-title {
-    font-size: clamp(25px, 3vw, 40px);
-    font-weight: 800;
+.welcome-section h1 {
+    font-size: clamp(28px, 3vw, 43px);
     line-height: 1.2;
+    margin-bottom: 15px;
 }
 
-.side-description {
-    color: #e5eadf;
-    font-size: 13px;
+.welcome-section p {
+    font-size: 14px;
     line-height: 1.8;
+    opacity: .9;
 }
 
-.side-label {
-    color: #f1e4b9;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
-
-.total-points {
-    color: #fff0bd;
-    font-size: 25px;
-    font-weight: 800;
-}
-
-.points-caption {
-    color: #e5eadf;
-    font-size: 12px;
-}
-
-.logout-btn {
-    background: rgba(255,255,255,.1);
-    color: #fffef8;
-    border: 1px solid rgba(255,255,255,.5);
-    border-radius: 30px;
-    padding: 11px 23px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 700;
+.logout {
+    margin-top: 30px;
+    border: 1px solid rgba(255,255,255,.7);
+    color: white;
+    background: transparent;
+    border-radius: 25px;
+    padding: 10px 24px;
     cursor: pointer;
+    font-family: inherit;
 }
 
 .center-section {
-    text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 100%;
+    text-align: center;
 }
 
 .center-section h2 {
-    font-size: clamp(22px, 3vw, 30px);
-    font-weight: 700;
-    margin-bottom: 8px;
-}
-
-.egg-description {
-    font-size: 13px;
-    color: #e5eadf;
-    line-height: 1.7;
+    font-size: 25px;
+    margin-bottom: 12px;
 }
 
 .egg {
-    font-size: clamp(120px, 18vw, 190px);
+    font-size: clamp(130px, 17vw, 210px);
     line-height: 1.3;
-    margin: 22px 0;
-    display: inline-block;
-    filter: drop-shadow(0 15px 18px rgba(0,0,0,.22));
+    filter: drop-shadow(0 18px 15px rgba(0,0,0,.22));
+    animation: float 3s ease-in-out infinite;
 }
 
-.egg.shaking {
-    animation: shake .5s infinite;
-}
-
-.egg.hatched {
-    animation: hatch .7s ease forwards;
-}
-
-@keyframes shake {
-    0%, 100% { transform: rotate(0); }
-    25% { transform: rotate(-12deg); }
-    75% { transform: rotate(12deg); }
-}
-
-@keyframes hatch {
-    0% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.3); }
-    100% { transform: scale(.7); opacity: .3; }
-}
-
-button {
-    font-family: inherit;
-    transition: .25s ease;
-}
-
-button:hover {
-    transform: translateY(-3px);
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-13px); }
 }
 
 .hatch-btn {
-    background: linear-gradient(135deg, #f1dfaa, #d4b76b);
-    color: #244432;
+    margin-top: 10px;
+    padding: 15px 42px;
     border: none;
-    border-radius: 30px;
-    padding: 15px 38px;
-    font-size: 13px;
+    border-radius: 35px;
+    background: #fffef5;
+    color: #245337;
+    font-family: inherit;
+    font-size: 15px;
     font-weight: 800;
     letter-spacing: 1px;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(0,0,0,.2);
+    box-shadow: 0 7px 20px rgba(0,0,0,.18);
+    transition: .2s;
+}
+
+.hatch-btn:hover {
+    transform: translateY(-3px);
 }
 
 .hatch-btn:disabled {
@@ -233,87 +141,66 @@ button:hover {
     transform: none;
 }
 
-.status {
-    font-size: 12px;
-    color: #e5eadf;
-    margin-top: 17px;
-}
-
-.reward {
-    display: none;
+.reward-box {
+    margin-top: 25px;
     width: 100%;
-    max-width: 600px;
-    margin: 25px auto 0;
-    padding: 23px;
-    border-radius: 18px;
-    background: rgba(255,255,255,.14);
-    border: 1px solid rgba(255,255,255,.35);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    max-width: 480px;
+    min-height: 75px;
+    padding: 17px 22px;
+    border-radius: 15px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.points-section {
+    justify-self: end;
     text-align: center;
-    animation: appear .5s ease;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 28px 35px;
+    border-radius: 20px;
+    min-width: 175px;
 }
 
-.reward h3 {
-    color: #fff0bd;
-    font-size: 19px;
-    margin-bottom: 10px;
+.points-section p {
+    font-size: 12px;
+    letter-spacing: 1px;
 }
 
-.reward p {
-    color: #fffef8;
-    font-size: 14px;
-    line-height: 1.8;
-}
-
-.reward .points {
-    color: #ffe3a0;
-    font-size: 14px;
+.points-number {
+    font-size: 42px;
     font-weight: 800;
-    margin-top: 10px;
+    margin-top: 8px;
 }
 
-@keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(15px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.footer {
-    position: relative;
-    z-index: 1;
+footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 15px;
-    border-top: 1px solid rgba(255,255,255,.2);
+    gap: 20px;
     padding-top: 20px;
-    margin-top: 10px;
+    border-top: 1px solid rgba(255,255,255,.25);
 }
 
-.footer-text {
+footer p {
     font-size: 10px;
-    color: #e5eadf;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
 }
 
-.start-btn {
-    background: #fffef8;
-    color: #244432;
+.get-started {
+    background: #fffef5;
+    color: #245337;
     border: none;
+    padding: 12px 27px;
     border-radius: 30px;
-    padding: 13px 27px;
-    font-size: 12px;
+    font-family: inherit;
     font-weight: 800;
     cursor: pointer;
 }
 
-@media(max-width: 850px) {
+@media (max-width: 850px) {
     .main-layout {
         grid-template-columns: 1fr 1fr;
         gap: 25px;
@@ -324,363 +211,276 @@ button:hover {
         grid-row: 1;
     }
 
-    .left-side {
+    .welcome-section {
         grid-column: 1;
-        grid-row: 2;
     }
 
-    .right-side {
+    .points-section {
         grid-column: 2;
-        grid-row: 2;
+        justify-self: end;
     }
 }
 
-@media(max-width: 550px) {
+@media (max-width: 550px) {
     .page {
-        padding: 22px 18px;
-    }
-
-    .brand {
-        font-size: 15px;
-        letter-spacing: 4px;
+        padding: 20px;
     }
 
     .main-layout {
         display: flex;
         flex-direction: column;
         gap: 30px;
-        margin: 35px auto;
     }
 
     .center-section {
         order: 1;
     }
 
-    .left-side {
+    .welcome-section {
         order: 2;
         text-align: center;
-        align-items: center;
     }
 
-    .right-side {
+    .points-section {
         order: 3;
-        text-align: center;
-        align-items: center;
+        justify-self: center;
+        width: 100%;
     }
 
-    .egg {
-        font-size: 125px;
-    }
-
-    .welcome-title {
-        font-size: 27px;
-    }
-
-    .footer {
+    footer {
         flex-direction: column;
         text-align: center;
-    }
-
-    .start-btn {
-        width: 100%;
     }
 }
 </style>
 </head>
 
 <body>
-
 <div class="page">
 
-    <header class="header">
-        <div class="brand">MATHIQUE</div>
-        <div id="previewLabel" class="preview-label">PREVIEW MODE</div>
-    </header>
+<header>
+    <div class="logo">
+        MATHIQUE
+        <small>MATHEMATICS LEARNING DATABASE</small>
+    </div>
+    <div class="preview" id="modeLabel">Loading...</div>
+</header>
 
-    <main class="main-layout">
+<main class="main-layout">
 
-        <section class="side left-side">
-            <div class="side-label">Your Learning Journey</div>
+    <section class="welcome-section">
+        <h1 id="welcomeName">Welcome, Student!</h1>
+        <p>
+            Every great achievement starts with a little curiosity.
+            Your next learning adventure begins here!
+        </p>
+        <button class="logout" id="logoutBtn">LOG OUT</button>
+    </section>
 
-            <h1 class="welcome-title">
-                Welcome,<br>
-                <span id="studentName">Student</span>!
-            </h1>
+    <section class="center-section">
+        <h2>Your Mystery Egg Awaits!</h2>
+        <div class="egg" id="egg">🥚</div>
+        <button class="hatch-btn" id="hatchBtn">HATCH MY EGG</button>
 
-            <p class="side-description">
-                Your learning journey continues here.
-                Make today count!
-            </p>
-
-            <button class="logout-btn" id="logoutBtn">
-                LOG OUT
-            </button>
-        </section>
-
-        <section class="center-section">
-
-            <h2>🥚 Daily Mystery Egg</h2>
-
-            <p class="egg-description">
-                Hatch your mystery egg and discover your surprise for today!
-            </p>
-
-            <div class="egg" id="egg">🥚</div>
-
-            <button class="hatch-btn" id="hatchBtn">
-                HATCH MY EGG
-            </button>
-
-            <p class="status" id="eggStatus">
-                Your mystery egg is ready!
-            </p>
-
-            <div class="reward" id="rewardBox">
-                <h3 id="rewardTitle">Your Surprise!</h3>
-                <p id="rewardMessage"></p>
-                <div class="points" id="rewardPoints"></div>
-            </div>
-
-        </section>
-
-        <section class="side right-side">
-            <div class="side-label">Your Achievement</div>
-
-            <div class="total-points" id="totalPoints">
-                Preview Only
-            </div>
-
-            <p class="points-caption">
-                Total Points
-            </p>
-        </section>
-
-    </main>
-
-    <footer class="footer">
-        <div class="footer-text">
-            MATHEMATICS LEARNING DATABASE
+        <div class="reward-box" id="rewardBox">
+            Your surprise is waiting inside.
+            Hatch your egg to discover your reward!
         </div>
+    </section>
 
-        <button class="start-btn" id="startBtn">
-            GET STARTED →
-        </button>
-    </footer>
+    <section class="points-section">
+        <p>TOTAL POINTS</p>
+        <div class="points-number" id="points">0</div>
+        <p>Keep learning!</p>
+    </section>
+
+</main>
+
+<footer>
+    <p>MATHEMATICS LEARNING DATABASE</p>
+    <button class="get-started" id="getStartedBtn">GET STARTED →</button>
+</footer>
 
 </div>
 
 <script type="module">
-import { supabase } from '../js/supabase.js';
-
-const studentName = document.getElementById('studentName');
-const egg = document.getElementById('egg');
-const hatchBtn = document.getElementById('hatchBtn');
-const eggStatus = document.getElementById('eggStatus');
-const rewardBox = document.getElementById('rewardBox');
-const rewardTitle = document.getElementById('rewardTitle');
-const rewardMessage = document.getElementById('rewardMessage');
-const rewardPoints = document.getElementById('rewardPoints');
-const totalPoints = document.getElementById('totalPoints');
-const previewLabel = document.getElementById('previewLabel');
-
+let supabase = null;
 let currentUser = null;
-let previewMode = false;
+let previewMode = true;
+let alreadyHatched = false;
+let totalPoints = 0;
 
-function displayReward(reward) {
-    rewardBox.style.display = 'block';
+const $ = (id) => document.getElementById(id);
 
-    if (reward.reward_type === 'points') {
-        rewardTitle.textContent = '🎉 Congratulations!';
-        rewardPoints.textContent = `+${reward.points} BONUS POINTS`;
-    } else {
-        rewardTitle.textContent = '🌟 A Message for You!';
-        rewardPoints.textContent = '';
-    }
+const messages = [
+    "Believe in yourself. Every small step brings you closer to success!",
+    "Keep learning, keep growing, and never stop believing in your abilities!",
+    "Your effort today builds your success tomorrow!",
+    "Mistakes are proof that you are trying. Keep going!",
+    "You are capable of amazing things. Keep discovering!"
+];
 
-    rewardMessage.textContent = reward.reward_message;
-}
-
-function enablePreviewMode() {
+function showPreview() {
     previewMode = true;
-
-    previewLabel.style.display = 'inline-block';
-    studentName.textContent = 'Student';
-    totalPoints.textContent = 'Preview Only';
-
-    egg.textContent = '🥚';
-    eggStatus.textContent = 'Preview Mode — Try the Mystery Egg!';
-    hatchBtn.textContent = 'HATCH MY EGG';
-    hatchBtn.disabled = false;
-}
-
-async function loadDailyEgg() {
-    const { data, error } = await supabase
-        .from('daily_egg_rewards')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .order('hatch_date', { ascending: false })
-        .limit(1);
-
-    if (error) {
-        eggStatus.textContent = 'Unable to load your daily egg.';
-        hatchBtn.disabled = true;
-        return;
-    }
-
-    const today = new Date().toLocaleDateString('en-CA', {
-        timeZone: 'Asia/Manila'
-    });
-
-    const todaysReward = data?.find(
-        item => item.hatch_date === today
-    );
-
-    if (todaysReward) {
-        egg.textContent = '🐣';
-        displayReward(todaysReward);
-        eggStatus.textContent = 'Already hatched today. Come back tomorrow!';
-        hatchBtn.textContent = 'ALREADY HATCHED';
-        hatchBtn.disabled = true;
-    } else {
-        egg.textContent = '🥚';
-        eggStatus.textContent = 'Your mystery egg is ready!';
-        hatchBtn.textContent = 'HATCH MY EGG';
-        hatchBtn.disabled = false;
-    }
-}
-
-async function loadTotalPoints() {
-    const { data, error } = await supabase
-        .from('daily_egg_rewards')
-        .select('points')
-        .eq('user_id', currentUser.id);
-
-    if (!error) {
-        const total = (data || []).reduce(
-            (sum, item) => sum + Number(item.points || 0),
-            0
-        );
-
-        totalPoints.textContent = total;
-    }
+    $('modeLabel').textContent = 'PREVIEW MODE';
+    $('welcomeName').textContent = 'Welcome, Student!';
+    $('points').textContent = '0';
 }
 
 async function initializePage() {
     try {
-        const { data: sessionData, error: sessionError } =
-            await supabase.auth.getSession();
+        const module = await import('../js/supabase.js');
+        supabase = module.supabase;
 
-        if (sessionError || !sessionData.session) {
-            enablePreviewMode();
+        if (!supabase) {
+            showPreview();
             return;
         }
 
-        currentUser = sessionData.session.user;
+        const { data: { session }, error } = await supabase.auth.getSession();
 
-        const { data: profile, error } = await supabase
+        if (error || !session) {
+            showPreview();
+            return;
+        }
+
+        currentUser = session.user;
+
+        const { data: profile, error: profileError } = await supabase
             .from('profiles')
             .select('full_name, role')
             .eq('user_id', currentUser.id)
             .single();
 
-        if (error || !profile || profile.role !== 'student') {
-            enablePreviewMode();
+        if (profileError || !profile || profile.role !== 'student') {
+            showPreview();
             return;
         }
 
-        studentName.textContent = profile.full_name || 'Student';
+        previewMode = false;
+        $('modeLabel').textContent = 'STUDENT MODE';
+        $('welcomeName').textContent = 'Welcome, ' + (profile.full_name || 'Student') + '!';
 
-        await loadDailyEgg();
-        await loadTotalPoints();
+        await loadDailyReward();
+        await loadPoints();
 
     } catch (error) {
         console.error(error);
-        enablePreviewMode();
+        showPreview();
     }
 }
 
-hatchBtn.addEventListener('click', async () => {
+async function loadDailyReward() {
+    if (!currentUser) return;
 
-    if (previewMode) {
-        hatchBtn.disabled = true;
-        hatchBtn.textContent = 'HATCHING...';
-        egg.classList.add('shaking');
+    const today = new Date().toLocaleDateString('en-CA', {
+        timeZone: 'Asia/Manila'
+    });
 
-        setTimeout(() => {
-            egg.classList.remove('shaking');
-            egg.classList.add('hatched');
-            egg.textContent = '🐣';
-
-            displayReward({
-                reward_type: 'motivation',
-                points: 0,
-                reward_message: 'Small progress is still progress. Keep learning!'
-            });
-
-            eggStatus.textContent = 'Preview complete! No reward was saved.';
-            hatchBtn.textContent = 'PREVIEW ONLY';
-        }, 1000);
-
-        return;
-    }
-
-    if (!currentUser || hatchBtn.disabled) return;
-
-    hatchBtn.disabled = true;
-    hatchBtn.textContent = 'HATCHING...';
-    egg.classList.add('shaking');
-
-    const { data, error } = await supabase.rpc('hatch_daily_egg');
-
-    egg.classList.remove('shaking');
+    const { data, error } = await supabase
+        .from('daily_egg_rewards')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .eq('hatch_date', today)
+        .maybeSingle();
 
     if (error) {
-        eggStatus.textContent = error.message;
-        hatchBtn.textContent = 'TRY AGAIN';
-        hatchBtn.disabled = false;
+        console.error(error);
         return;
     }
 
-    const reward = Array.isArray(data) ? data[0] : data;
+    if (data) {
+        alreadyHatched = true;
+        displayReward(data);
+        $('hatchBtn').textContent = 'ALREADY HATCHED TODAY';
+        $('hatchBtn').disabled = true;
+    }
+}
 
-    if (!reward) {
-        eggStatus.textContent = 'No reward returned. Please refresh.';
-        hatchBtn.textContent = 'TRY AGAIN';
-        hatchBtn.disabled = false;
+async function loadPoints() {
+    if (!currentUser) return;
+
+    const { data, error } = await supabase
+        .from('daily_egg_rewards')
+        .select('points')
+        .eq('user_id', currentUser.id);
+
+    if (error) {
+        console.error(error);
         return;
     }
 
-    egg.classList.add('hatched');
-    egg.textContent = '🐣';
+    totalPoints = (data || []).reduce((sum, row) => {
+        return sum + (Number(row.points) || 0);
+    }, 0);
 
-    displayReward(reward);
+    $('points').textContent = totalPoints;
+}
 
-    eggStatus.textContent = 'Your daily mystery egg has been hatched!';
-    hatchBtn.textContent = 'ALREADY HATCHED';
+function displayReward(reward) {
+    $('egg').textContent = '🥚';
+    if (reward.points > 0) {
+        $('rewardBox').textContent =
+            '🎉 Congratulations! You earned ' + reward.points + ' points!';
+    } else {
+        $('rewardBox').textContent =
+            '✨ ' + (reward.reward_message || 'Keep learning and believing in yourself!');
+    }
+}
 
-    await loadTotalPoints();
-});
+async function hatchEgg() {
+    if (alreadyHatched) return;
 
-document.getElementById('startBtn').addEventListener('click', () => {
+    $('hatchBtn').disabled = true;
+    $('hatchBtn').textContent = 'HATCHING...';
+
+    if (previewMode || !currentUser) {
+        const message = messages[Math.floor(Math.random() * messages.length)];
+        $('egg').textContent = '🐣';
+        $('rewardBox').textContent = '✨ ' + message;
+        $('hatchBtn').textContent = 'PREVIEW HATCHED';
+        return;
+    }
+
+    try {
+        const { data, error } = await supabase.rpc('hatch_daily_egg');
+
+        if (error) throw error;
+
+        const reward = Array.isArray(data) ? data[0] : data;
+
+        if (!reward) throw new Error('No reward was returned.');
+
+        alreadyHatched = true;
+        $('egg').textContent = '🐣';
+        displayReward(reward);
+        $('hatchBtn').textContent = 'ALREADY HATCHED TODAY';
+
+        await loadPoints();
+
+    } catch (error) {
+        console.error(error);
+        $('rewardBox').textContent =
+            'Unable to hatch your egg right now. Please try again later.';
+        $('hatchBtn').disabled = false;
+        $('hatchBtn').textContent = 'TRY AGAIN';
+    }
+}
+
+$('hatchBtn').addEventListener('click', hatchEgg);
+
+$('getStartedBtn').addEventListener('click', () => {
     if (previewMode) {
-        alert('Preview Mode: Please log in as a student to access the dashboard.');
+        alert('Please log in with a student account to continue.');
         return;
     }
 
     window.location.href = './dashboard.html';
 });
 
-document.getElementById('logoutBtn').addEventListener('click', async () => {
-    if (previewMode) {
-        window.location.href = '../index.html';
-        return;
-    }
-
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-        alert('Unable to log out. Please try again.');
-        return;
+$('logoutBtn').addEventListener('click', async () => {
+    if (supabase && !previewMode) {
+        await supabase.auth.signOut();
     }
 
     window.location.href = '../index.html';
