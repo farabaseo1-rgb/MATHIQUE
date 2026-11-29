@@ -8,6 +8,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Cabin+Sketch:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/welcome.css">
 
 <style>
 * {
@@ -112,8 +113,6 @@ header {
     color: #174b35;
 }
 
-/* CENTERED CHALK WELCOME */
-
 .welcome {
     text-align: center;
     margin: 10px auto 24px;
@@ -185,28 +184,59 @@ header {
 }
 
 .egg-stage {
-    min-height: 215px;
+    min-height: 285px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    position: relative;
+    overflow: hidden;
     background: radial-gradient(ellipse, #fff2cb 0%, #fffbea 70%);
+    border-radius: 25px;
+    padding: 15px;
 }
+
+/* CLICKABLE EGG */
 
 .egg-art {
     width: 155px;
     height: 195px;
     position: relative;
-    border-radius: 49% 49% 46% 46% / 57% 57% 43% 43%;
-    background: linear-gradient(145deg, #ffda79 5%, #ffb34d 48%, #f18c69 85%, #d96c7d);
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    animation: eggFloat 3s ease-in-out infinite;
+    transition: transform .2s;
+    z-index: 2;
+}
+
+.egg-art:focus-visible {
+    outline: 4px dashed #28583d;
+    outline-offset: 9px;
+    border-radius: 50%;
+}
+
+.egg-art:not(:disabled):hover {
+    transform: scale(1.07);
+}
+
+.egg-shell {
+    position: absolute;
+    inset: 0;
+    display: block;
     border: 5px solid #bd793c;
+    background: linear-gradient(145deg, #ffda79 5%, #ffb34d 48%, #f18c69 85%, #d96c7d);
     box-shadow:
         inset -13px -10px 18px rgba(177,85,49,.2),
         inset 12px 10px 20px rgba(255,255,255,.35),
         0 12px 15px rgba(93,83,39,.16);
-    animation: eggFloat 3s ease-in-out infinite;
+    border-radius: 49% 49% 46% 46% / 57% 57% 43% 43%;
 }
 
-.egg-art::before {
+.egg-shell::after {
     content: "";
     position: absolute;
     width: 22px;
@@ -218,14 +248,29 @@ header {
     transform: rotate(-25deg);
 }
 
-.egg-art::after {
-    content: "✦";
+.egg-crack {
     position: absolute;
-    color: #ffc94e;
-    font-size: 35px;
-    left: -65px;
-    top: 35px;
-    text-shadow: 95px -35px #ffc94e, 125px 45px #ffc94e;
+    z-index: 3;
+    width: 75px;
+    height: 57px;
+    top: 68px;
+    left: 39px;
+    opacity: 0;
+    background: #a45d37;
+    clip-path: polygon(
+        48% 0, 35% 25%, 55% 34%, 28% 58%,
+        47% 63%, 22% 100%, 39% 66%, 17% 60%,
+        42% 35%, 24% 26%
+    );
+    transition: opacity .15s;
+}
+
+.egg-art.cracking {
+    animation: eggShake .12s linear infinite;
+}
+
+.egg-art.cracking .egg-crack {
+    opacity: 1;
 }
 
 @keyframes eggFloat {
@@ -233,49 +278,114 @@ header {
     50% { transform: translateY(-9px); }
 }
 
-.hatch-btn {
-    min-width: 300px;
-    margin-top: 10px;
-    padding: 16px 30px;
-    border: none;
-    border-radius: 40px;
-    background: #20563a;
-    color: #fff9df;
-    font-family: inherit;
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    cursor: pointer;
-    box-shadow: 0 7px 14px rgba(0,0,0,.14);
-    transition: .2s;
+@keyframes eggShake {
+    0% { transform: rotate(-5deg) translateX(-3px); }
+    50% { transform: rotate(5deg) translateX(3px); }
+    100% { transform: rotate(-5deg) translateX(-3px); }
 }
 
-.hatch-btn:hover {
-    background: #17462e;
-    transform: translateY(-3px);
+/* OPENING SHELL */
+
+.egg-art.open {
+    animation: none;
+    cursor: default;
 }
 
-.hatch-btn:disabled {
-    opacity: .65;
-    cursor: not-allowed;
-    transform: none;
+.egg-art.open .egg-shell {
+    transition: transform .8s cubic-bezier(.2,.8,.2,1), opacity .5s;
+}
+
+.egg-art.open .egg-shell-top {
+    clip-path: polygon(0 0, 100% 0, 100% 54%, 82% 48%, 65% 58%, 48% 49%, 30% 59%, 13% 49%, 0 56%);
+    transform: translate(-28px, -75px) rotate(-28deg);
+    opacity: 0;
+}
+
+.egg-art.open .egg-shell-bottom {
+    clip-path: polygon(0 48%, 15% 43%, 32% 52%, 49% 43%, 66% 53%, 83% 43%, 100% 50%, 100% 100%, 0 100%);
+    transform: translate(28px, 75px) rotate(28deg);
+    opacity: 0;
+}
+
+.egg-art.open .egg-crack {
+    opacity: 0;
+}
+
+/* CHICK */
+
+.chick {
+    position: absolute;
+    font-size: 0;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    z-index: 1;
+}
+
+.egg-stage.revealed .chick {
+    font-size: 92px;
+    animation: chickPop .8s .45s cubic-bezier(.2,1.5,.5,1) forwards;
+}
+
+@keyframes chickPop {
+    0% {
+        transform: translate(-50%, 20px) scale(0);
+        opacity: 0;
+    }
+    70% {
+        transform: translate(-50%, -15px) scale(1.15);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -5px) scale(1);
+        opacity: 1;
+    }
+}
+
+/* REWARD APPEARS UNDER THE CHICK */
+
+.reward-box {
+    display: none;
+    position: relative;
+    z-index: 3;
+    width: min(90%, 520px);
+    margin-top: 100px;
+    padding: 13px 20px;
+    background: #e7edca;
+    border: 2px solid #d0dcae;
+    border-radius: 22px;
+    color: #315d3d;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    animation: rewardAppear .65s .7s both;
+}
+
+.egg-stage.revealed .reward-box {
+    display: block;
+}
+
+@keyframes rewardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .card-description {
-    margin-top: 10px;
+    margin-top: 12px;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 14px;
+    color: #55734d;
 }
 
-.reward-box {
-    margin-top: 15px;
-    padding: 14px 18px;
-    background: #e7edca;
-    border-radius: 30px;
-    color: #315d3d;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.6;
+.egg-card.has-hatched .card-description {
+    color: #79916b;
 }
 
 /* POINTS CARD */
@@ -442,7 +552,7 @@ footer {
     }
 
     .egg-stage {
-        min-height: 190px;
+        min-height: 285px;
     }
 
     .egg-art {
@@ -450,10 +560,19 @@ footer {
         height: 160px;
     }
 
-    .hatch-btn {
-        min-width: 0;
-        width: 90%;
-        font-size: 14px;
+    .egg-crack {
+        top: 55px;
+        left: 27px;
+        transform: scale(.85);
+    }
+
+    .egg-stage.revealed .chick {
+        font-size: 78px;
+    }
+
+    .reward-box {
+        font-size: 13px;
+        margin-top: 85px;
     }
 
     .points-card {
@@ -469,11 +588,16 @@ footer {
         letter-spacing: 2px;
     }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .egg-art,
+    .egg-art.cracking,
+    .egg-stage.revealed .chick,
+    .reward-box {
+        animation: none !important;
+    }
+}
 </style>
-
-<!-- Separate chalk-style CSS file -->
-<link rel="stylesheet" href="../assets/css/welcome.css">
-
 </head>
 
 <body>
@@ -506,7 +630,7 @@ footer {
 
 <main class="content">
 
-    <section class="egg-card">
+    <section class="egg-card" id="eggCard">
         <div class="card-heading">
             <div class="heading-line"></div>
             <span class="heading-egg">🥚</span>
@@ -514,21 +638,31 @@ footer {
             <div class="heading-line"></div>
         </div>
 
-        <div class="egg-stage">
-            <div class="egg-art" id="eggArt"></div>
+        <div class="egg-stage" id="eggStage">
+
+            <button
+                class="egg-art"
+                id="eggArt"
+                type="button"
+                aria-label="Click to hatch your Mystery Egg"
+                title="Click me to hatch!"
+            >
+                <span class="egg-shell egg-shell-top"></span>
+                <span class="egg-shell egg-shell-bottom"></span>
+                <span class="egg-crack"></span>
+            </button>
+
+            <div class="chick" id="chick" aria-hidden="true">🐣</div>
+
+            <div class="reward-box" id="rewardBox" aria-live="polite">
+                Your reward will appear here.
+            </div>
+
         </div>
 
-        <button class="hatch-btn" id="hatchBtn">
-            🥚 HATCH MY EGG
-        </button>
-
-        <p class="card-description">
-            Discover your surprise for today!
+        <p class="card-description" id="cardDescription">
+            ✨ Click the egg to discover your surprise!
         </p>
-
-        <div class="reward-box" id="rewardBox">
-            🎁 Your reward message will appear here.
-        </div>
     </section>
 
     <aside class="points-card">
@@ -559,6 +693,7 @@ let supabase = null;
 let currentUser = null;
 let previewMode = true;
 let alreadyHatched = false;
+let isHatching = false;
 let totalPoints = 0;
 
 const $ = id => document.getElementById(id);
@@ -575,6 +710,10 @@ function showPreview() {
     previewMode = true;
     $('welcomeName').textContent = 'Welcome, Student!';
     $('points').textContent = '0';
+}
+
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 async function initializePage() {
@@ -644,8 +783,6 @@ async function loadDailyReward() {
     if (data) {
         alreadyHatched = true;
         displayReward(data);
-        $('hatchBtn').textContent = 'ALREADY HATCHED TODAY';
-        $('hatchBtn').disabled = true;
     }
 }
 
@@ -670,36 +807,61 @@ async function loadPoints() {
 }
 
 function displayReward(reward) {
-    $('eggArt').style.animation = 'none';
+    const egg = $('eggArt');
+
+    egg.classList.remove('cracking');
+    egg.classList.add('open');
+    egg.disabled = true;
+    egg.setAttribute('aria-label', 'You have already hatched your egg today');
+
+    $('eggStage').classList.add('revealed');
+    $('eggCard').classList.add('has-hatched');
 
     if (Number(reward.points) > 0) {
         $('rewardBox').textContent =
-            '🎉 Congratulations! You earned ' +
+            '🎉 Congratulations! You earned +' +
             reward.points + ' points!';
     } else {
         $('rewardBox').textContent =
             '✨ ' + (reward.reward_message ||
             'Keep learning and believing in yourself!');
     }
+
+    $('cardDescription').textContent =
+        '🎉 Your Mystery Egg has been opened! Come back tomorrow.';
 }
 
 async function hatchEgg() {
-    if (alreadyHatched) return;
+    if (alreadyHatched || isHatching) return;
 
-    $('hatchBtn').disabled = true;
-    $('hatchBtn').textContent = 'HATCHING...';
+    isHatching = true;
 
-    if (previewMode || !currentUser) {
-        const message =
-            messages[Math.floor(Math.random() * messages.length)];
+    const egg = $('eggArt');
 
-        $('eggArt').style.animation = 'none';
-        $('rewardBox').textContent = '✨ ' + message;
-        $('hatchBtn').textContent = 'PREVIEW HATCHED';
-        return;
-    }
+    egg.disabled = true;
+    egg.classList.add('cracking');
+
+    $('cardDescription').textContent =
+        '🥚 Your Mystery Egg is cracking...';
 
     try {
+        // Crack animation before revealing the reward
+        await delay(1100);
+
+        if (previewMode || !currentUser) {
+            const message =
+                messages[Math.floor(Math.random() * messages.length)];
+
+            alreadyHatched = true;
+
+            displayReward({
+                points: 0,
+                reward_message: message
+            });
+
+            return;
+        }
+
         const { data, error } =
             await supabase.rpc('hatch_daily_egg');
 
@@ -714,22 +876,23 @@ async function hatchEgg() {
         alreadyHatched = true;
         displayReward(reward);
 
-        $('hatchBtn').textContent = 'ALREADY HATCHED TODAY';
-
         await loadPoints();
 
     } catch (error) {
         console.error(error);
 
-        $('rewardBox').textContent =
-            'Unable to hatch your egg right now. Please try again later.';
+        egg.classList.remove('cracking');
+        egg.disabled = false;
 
-        $('hatchBtn').disabled = false;
-        $('hatchBtn').textContent = 'TRY AGAIN';
+        $('cardDescription').textContent =
+            'Something went wrong. Click the egg to try again.';
+
+    } finally {
+        isHatching = false;
     }
 }
 
-$('hatchBtn').addEventListener('click', hatchEgg);
+$('eggArt').addEventListener('click', hatchEgg);
 
 $('getStartedBtn').addEventListener('click', () => {
     if (previewMode) {
