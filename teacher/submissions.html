@@ -334,13 +334,14 @@
                 return;
             }
 
-            const role = profile.role?.toLowerCase();
+            const role = profile.role?.trim().toLowerCase();
 
-            if (role !== 'admin' && role !== 'teacher') {
-                alert('Access denied.');
-                window.location.replace('../index.html');
-                return;
-            }
+alert('Detected role: ' + role);
+
+if (role !== 'admin' && role !== 'teacher') {
+    alert('Access denied. Your detected role is: ' + role);
+    return;
+}
 
             isAdmin = role === 'admin';
 
