@@ -10,7 +10,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -44,6 +46,7 @@
       color: #777;
       font-size: 13px;
       margin: 5px 0 25px;
+      line-height: 1.7;
     }
 
     h2 {
@@ -88,13 +91,20 @@
       cursor: pointer;
     }
 
-    button:hover { background: #5e765d; }
-    button:disabled { opacity: .6; cursor: wait; }
+    button:hover {
+      background: #5e765d;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
 
     .links {
       margin-top: 17px;
       text-align: center;
       font-size: 12px;
+      line-height: 1.8;
     }
 
     .links a {
@@ -104,6 +114,10 @@
       font-weight: 600;
     }
 
+    .links a:hover {
+      text-decoration: underline;
+    }
+
     .message {
       margin-top: 15px;
       padding: 10px;
@@ -111,6 +125,7 @@
       font-size: 12px;
       display: none;
       overflow-wrap: anywhere;
+      line-height: 1.6;
     }
 
     .message.error {
@@ -125,8 +140,13 @@
       color: #315b36;
     }
 
-    .screen { display: none; }
-    .screen.active { display: block; }
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
 
     .note {
       color: #777;
@@ -140,254 +160,600 @@
       color: #888;
       font-size: 10px;
     }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 25px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+    }
   </style>
 </head>
 
 <body>
-  <main class="card">
-    <h1>MATHIQUE</h1>
-    <p class="subtitle">Mathematics Learning Database</p>
 
-    <!-- LOGIN -->
-    <section id="loginScreen" class="screen active">
-      <h2>Welcome Back!</h2>
+<main class="card">
 
-      <form id="loginForm">
-        <label for="loginEmail">Email Address</label>
-        <input id="loginEmail" type="email" required autocomplete="email">
+  <h1>MATHIQUE</h1>
+  <p class="subtitle">Mathematics Learning Database</p>
 
-        <label for="loginPassword">Password</label>
-        <input id="loginPassword" type="password" required autocomplete="current-password">
+  <!-- LOGIN -->
+  <section id="loginScreen" class="screen active">
+    <h2>Welcome Back!</h2>
 
-        <button type="submit">LOG IN</button>
-      </form>
+    <form id="loginForm">
+      <label for="loginEmail">Email Address</label>
+      <input
+        id="loginEmail"
+        type="email"
+        required
+        autocomplete="email"
+      >
 
-      <div class="links">
-        <a onclick="showScreen('resetScreen')">Forgot / Reset Password?</a>
-        <p>Don't have an account?
-          <a onclick="showScreen('registerScreen')">Register here</a>
-        </p>
-      </div>
-    </section>
+      <label for="loginPassword">Password</label>
+      <input
+        id="loginPassword"
+        type="password"
+        required
+        autocomplete="current-password"
+      >
 
-    <!-- REGISTRATION -->
-    <section id="registerScreen" class="screen">
-      <h2>Create Account</h2>
+      <button type="submit">LOG IN</button>
+    </form>
 
-      <form id="registerForm">
-        <label for="registerEmail">Email Address</label>
-        <input id="registerEmail" type="email" required autocomplete="email">
+    <div class="links">
+      <a onclick="showScreen('resetScreen')">
+        Forgot / Reset Password?
+      </a>
 
-        <label for="teacherId">Teacher ID Number (Optional)</label>
-        <input id="teacherId" type="text" autocomplete="off">
-        <p class="note">Leave blank if you are registering as a student.</p>
+      <p>
+        Don't have an account?
+        <a onclick="showScreen('registerScreen')">
+          Register here
+        </a>
+      </p>
+    </div>
+  </section>
 
-        <label for="registerPassword">Create Password</label>
-        <input id="registerPassword" type="password" minlength="6" required autocomplete="new-password">
 
-        <label for="confirmPassword">Confirm Password</label>
-        <input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password">
+  <!-- REGISTRATION -->
+  <section id="registerScreen" class="screen">
+    <h2>Create Account</h2>
 
-        <button type="submit">CREATE ACCOUNT</button>
-      </form>
+    <form id="registerForm">
 
-      <div class="links">
-        Already have an account?
-        <a onclick="showScreen('loginScreen')">Log in</a>
-      </div>
-    </section>
+      <label for="registerEmail">Email Address</label>
+      <input
+        id="registerEmail"
+        type="email"
+        required
+        autocomplete="email"
+      >
 
-    <!-- PASSWORD RESET -->
-    <section id="resetScreen" class="screen">
-      <h2>Reset Password</h2>
-      <p class="subtitle">Enter your registered email to receive a password-reset link.</p>
+      <label for="teacherId">Teacher ID Number (Optional)</label>
+      <input
+        id="teacherId"
+        type="text"
+        autocomplete="off"
+      >
 
-      <form id="resetForm">
-        <label for="resetEmail">Email Address</label>
-        <input id="resetEmail" type="email" required autocomplete="email">
+      <p class="note">
+        Leave blank if you are registering as a student.
+      </p>
 
-        <button type="submit">SEND RESET LINK</button>
-      </form>
+      <label for="registerPassword">Create Password</label>
+      <input
+        id="registerPassword"
+        type="password"
+        minlength="6"
+        required
+        autocomplete="new-password"
+      >
 
-      <div class="links">
-        <a onclick="showScreen('loginScreen')">Back to Login</a>
-      </div>
-    </section>
+      <label for="confirmPassword">Confirm Password</label>
+      <input
+        id="confirmPassword"
+        type="password"
+        minlength="6"
+        required
+        autocomplete="new-password"
+      >
 
-    <div id="message" class="message" role="status" aria-live="polite"></div>
+      <button type="submit">CREATE ACCOUNT</button>
+    </form>
 
-    <footer>© MATHIQUE | Mathematics Learning Database</footer>
-  </main>
+    <div class="links">
+      Already have an account?
+      <a onclick="showScreen('loginScreen')">Log in</a>
+    </div>
+  </section>
 
-  <script type="module">
-    import { supabase } from './js/supabase.js';
 
-    const messageBox = document.getElementById('message');
+  <!-- PASSWORD RESET REQUEST -->
+  <section id="resetScreen" class="screen">
+    <h2>Reset Password</h2>
 
-    window.showScreen = function(screenId) {
-      document.querySelectorAll('.screen').forEach(screen => {
-        screen.classList.remove('active');
-      });
+    <p class="subtitle">
+      Enter your registered email to receive a password-reset link.
+    </p>
 
-      document.getElementById(screenId).classList.add('active');
-      messageBox.className = 'message';
-      messageBox.textContent = '';
-    };
+    <form id="resetForm">
 
-    function showMessage(message, type) {
-      messageBox.textContent = message;
-      messageBox.className = 'message ' + type;
-    }
+      <label for="resetEmail">Email Address</label>
+      <input
+        id="resetEmail"
+        type="email"
+        required
+        autocomplete="email"
+      >
 
-    function setLoading(form, loading) {
-      const button = form.querySelector('button[type="submit"]');
-      button.disabled = loading;
-      button.textContent = loading ? 'PLEASE WAIT...' :
-        button.dataset.originalText;
-    }
+      <button type="submit">SEND RESET LINK</button>
+    </form>
 
-    document.querySelectorAll('form button[type="submit"]').forEach(button => {
-      button.dataset.originalText = button.textContent;
+    <div class="links">
+      <a onclick="showScreen('loginScreen')">
+        Back to Login
+      </a>
+    </div>
+  </section>
+
+
+  <!-- CREATE NEW PASSWORD -->
+  <section id="newPasswordScreen" class="screen">
+    <h2>Create New Password</h2>
+
+    <p class="subtitle">
+      Enter and confirm your new password below.
+    </p>
+
+    <form id="newPasswordForm">
+
+      <label for="newPassword">New Password</label>
+      <input
+        id="newPassword"
+        type="password"
+        minlength="6"
+        required
+        autocomplete="new-password"
+      >
+
+      <label for="confirmNewPassword">Confirm New Password</label>
+      <input
+        id="confirmNewPassword"
+        type="password"
+        minlength="6"
+        required
+        autocomplete="new-password"
+      >
+
+      <button type="submit">UPDATE PASSWORD</button>
+    </form>
+
+    <div class="links">
+      <a onclick="showScreen('loginScreen')">
+        Back to Login
+      </a>
+    </div>
+  </section>
+
+
+  <div
+    id="message"
+    class="message"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <footer>
+    © MATHIQUE | Mathematics Learning Database
+  </footer>
+
+</main>
+
+
+<script type="module">
+
+  import { supabase } from './js/supabase.js';
+
+  const messageBox = document.getElementById('message');
+
+  let recoveryMode = false;
+
+
+  // SCREEN NAVIGATION
+  window.showScreen = function(screenId) {
+
+    document.querySelectorAll('.screen').forEach(screen => {
+      screen.classList.remove('active');
     });
 
-    // REGISTRATION
-    document.getElementById('registerForm').addEventListener('submit', async event => {
-      event.preventDefault();
+    document.getElementById(screenId).classList.add('active');
 
-      const form = event.currentTarget;
-      const email = document.getElementById('registerEmail').value.trim();
-      const teacherId = document.getElementById('teacherId').value.trim();
-      const password = document.getElementById('registerPassword').value;
-      const confirmPassword = document.getElementById('confirmPassword').value;
+    messageBox.className = 'message';
+    messageBox.textContent = '';
 
-      if (password !== confirmPassword) {
-        showMessage('Passwords do not match.', 'error');
-        return;
-      }
+  };
 
-      setLoading(form, true);
 
-      try {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: 'https://farabaseo1-rgb.github.io/MATHIQUE/',
-            data: {
-              teacher_id: teacherId || null
-            }
+  // MESSAGE
+  function showMessage(message, type) {
+
+    messageBox.textContent = message;
+    messageBox.className = 'message ' + type;
+
+  }
+
+
+  // BUTTON LOADING
+  function setLoading(form, loading) {
+
+    const button = form.querySelector('button[type="submit"]');
+
+    button.disabled = loading;
+
+    button.textContent = loading
+      ? 'PLEASE WAIT...'
+      : button.dataset.originalText;
+
+  }
+
+
+  document.querySelectorAll('form button[type="submit"]').forEach(button => {
+
+    button.dataset.originalText = button.textContent;
+
+  });
+
+
+  // REGISTRATION
+  document.getElementById('registerForm').addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+
+    const email = document.getElementById('registerEmail').value.trim();
+
+    const teacherId = document.getElementById('teacherId').value.trim();
+
+    const password = document.getElementById('registerPassword').value;
+
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+
+    if (password !== confirmPassword) {
+
+      showMessage('Passwords do not match.', 'error');
+      return;
+
+    }
+
+
+    setLoading(form, true);
+
+    try {
+
+      const { error } = await supabase.auth.signUp({
+
+        email,
+        password,
+
+        options: {
+
+          emailRedirectTo: 'https://farabaseo1-rgb.github.io/MATHIQUE/',
+
+          data: {
+            teacher_id: teacherId || null
           }
-        });
 
-        if (error) throw error;
-
-        showMessage(
-          'Registration submitted! Check your email for a confirmation link if email confirmation is enabled.',
-          'success'
-        );
-
-        form.reset();
-
-      } catch (error) {
-        showMessage(error.message, 'error');
-      } finally {
-        setLoading(form, false);
-      }
-    });
-
-    // LOGIN
-    document.getElementById('loginForm').addEventListener('submit', async event => {
-      event.preventDefault();
-
-      const form = event.currentTarget;
-      const email = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPassword').value;
-
-      setLoading(form, true);
-
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password
-        });
-
-        if (error) throw error;
-
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('role, is_developer')
-          .eq('user_id', data.user.id)
-          .single();
-
-        if (profileError || !profile) {
-          throw new Error('Unable to verify account access.');
         }
 
-        // DEVELOPER ACCESS
-        if (profile.is_developer === true) {
-          window.location.href = './teacher/dashboard.html';
-          return;
-        }
-
-        // NORMAL ROLE REDIRECT
-        const role = profile.role?.toLowerCase();
-
-        if (role === 'student') {
-          window.location.href = './student/dashboard.html';
-        } else if (role === 'teacher') {
-          window.location.href = './teacher/dashboard.html';
-        } else {
-          throw new Error('Unknown account role.');
-        }
-
-      } catch (error) {
-        showMessage(error.message, 'error');
-      } finally {
-        setLoading(form, false);
-      }
-    });
-
-    // PASSWORD RESET
-    document.getElementById('resetForm').addEventListener('submit', async event => {
-      event.preventDefault();
-
-      const form = event.currentTarget;
-      const email = document.getElementById('resetEmail').value.trim();
-
-      setLoading(form, true);
-
-      try {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: 'https://farabaseo1-rgb.github.io/MATHIQUE/'
-        });
-
-        if (error) throw error;
-
-        showMessage(
-          'If an account exists for that email, a password-reset link will be sent.',
-          'success'
-        );
-
-      } catch (error) {
-        showMessage(error.message, 'error');
-      } finally {
-        setLoading(form, false);
-      }
-    });
-  </script>
-
-  <!-- MATHIQUE OFFLINE MODE REGISTRATION -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', async () => {
-        try {
-          const registration = await navigator.serviceWorker.register('./sw.js');
-          console.log('MATHIQUE Offline Mode registered:', registration.scope);
-        } catch (error) {
-          console.error('MATHIQUE Offline Mode registration failed:', error);
-        }
       });
+
+
+      if (error) throw error;
+
+
+      showMessage(
+        'Registration submitted! Check your email for a confirmation link if email confirmation is enabled.',
+        'success'
+      );
+
+      form.reset();
+
+    } catch (error) {
+
+      showMessage(error.message, 'error');
+
+    } finally {
+
+      setLoading(form, false);
+
     }
-  </script>
+
+  });
+
+
+
+  // LOGIN
+  document.getElementById('loginForm').addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+
+    const email = document.getElementById('loginEmail').value.trim();
+
+    const password = document.getElementById('loginPassword').value;
+
+
+    setLoading(form, true);
+
+    try {
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+
+        email,
+        password
+
+      });
+
+
+      if (error) throw error;
+
+
+      const { data: profile, error: profileError } = await supabase
+
+        .from('profiles')
+
+        .select('role, is_developer')
+
+        .eq('user_id', data.user.id)
+
+        .single();
+
+
+      if (profileError || !profile) {
+
+        throw new Error('Unable to verify account access.');
+
+      }
+
+
+      // DEVELOPER ACCESS
+      if (profile.is_developer === true) {
+
+        window.location.href = './teacher/dashboard.html';
+        return;
+
+      }
+
+
+      // ROLE REDIRECT
+      const role = profile.role?.toLowerCase();
+
+
+      if (role === 'student') {
+
+        window.location.href = './student/dashboard.html';
+
+      } else if (role === 'teacher') {
+
+        window.location.href = './teacher/dashboard.html';
+
+      } else if (role === 'admin') {
+
+        window.location.href = './admin/dashboard.html';
+
+      } else {
+
+        throw new Error('Unknown account role.');
+
+      }
+
+
+    } catch (error) {
+
+      showMessage(error.message, 'error');
+
+    } finally {
+
+      setLoading(form, false);
+
+    }
+
+  });
+
+
+
+  // SEND PASSWORD RESET EMAIL
+  document.getElementById('resetForm').addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+
+    const email = document.getElementById('resetEmail').value.trim();
+
+
+    setLoading(form, true);
+
+    try {
+
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+
+        redirectTo: 'https://farabaseo1-rgb.github.io/MATHIQUE/'
+
+      });
+
+
+      if (error) throw error;
+
+
+      showMessage(
+        'If an account exists for that email, a password-reset link will be sent. Please check your inbox.',
+        'success'
+      );
+
+
+    } catch (error) {
+
+      showMessage(error.message, 'error');
+
+    } finally {
+
+      setLoading(form, false);
+
+    }
+
+  });
+
+
+
+  // DETECT PASSWORD RECOVERY
+  supabase.auth.onAuthStateChange((event, session) => {
+
+    if (event === 'PASSWORD_RECOVERY' && session) {
+
+      recoveryMode = true;
+
+      window.showScreen('newPasswordScreen');
+
+      showMessage(
+        'Password recovery verified. You may now create a new password.',
+        'success'
+      );
+
+    }
+
+  });
+
+
+
+  // UPDATE NEW PASSWORD
+  document.getElementById('newPasswordForm').addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    const form = event.currentTarget;
+
+    const password = document.getElementById('newPassword').value;
+
+    const confirmPassword = document.getElementById('confirmNewPassword').value;
+
+
+    if (!recoveryMode) {
+
+      showMessage(
+        'Please open the password-reset link from your email first.',
+        'error'
+      );
+
+      return;
+
+    }
+
+
+    if (password !== confirmPassword) {
+
+      showMessage('Passwords do not match.', 'error');
+      return;
+
+    }
+
+
+    setLoading(form, true);
+
+    try {
+
+      const { error } = await supabase.auth.updateUser({
+
+        password: password
+
+      });
+
+
+      if (error) throw error;
+
+
+      recoveryMode = false;
+
+      form.reset();
+
+      await supabase.auth.signOut();
+
+
+      window.showScreen('loginScreen');
+
+      showMessage(
+        'Your password has been updated successfully! You can now log in using your new password.',
+        'success'
+      );
+
+
+    } catch (error) {
+
+      showMessage(error.message, 'error');
+
+    } finally {
+
+      setLoading(form, false);
+
+    }
+
+  });
+
+
+
+  // CHECK EXISTING RECOVERY SESSION
+  const { data: { session } } = await supabase.auth.getSession();
+
+  if (
+    session &&
+    window.location.hash.includes('type=recovery')
+  ) {
+
+    recoveryMode = true;
+
+    window.showScreen('newPasswordScreen');
+
+    showMessage(
+      'Password recovery verified. You may now create a new password.',
+      'success'
+    );
+
+  }
+
+</script>
+
+
+<!-- MATHIQUE OFFLINE MODE REGISTRATION -->
+<script>
+
+  if ('serviceWorker' in navigator) {
+
+    window.addEventListener('load', async () => {
+
+      try {
+
+        const registration = await navigator.serviceWorker.register('./sw.js');
+
+        console.log('MATHIQUE Offline Mode registered:', registration.scope);
+
+      } catch (error) {
+
+        console.error('MATHIQUE Offline Mode registration failed:', error);
+
+      }
+
+    });
+
+  }
+
+</script>
+
 </body>
 </html>
