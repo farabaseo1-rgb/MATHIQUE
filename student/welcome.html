@@ -18,28 +18,17 @@
 body {
     font-family: 'Poppins', sans-serif;
     min-height: 100vh;
-    min-height: 100svh;
-    background: linear-gradient(
-        135deg,
-        #173d2d 0%,
-        #315d45 35%,
-        #66866a 70%,
-        #d4c99b 100%
-    );
+    background: linear-gradient(135deg, #173d2d, #315d45, #66866a, #d4c99b);
     background-attachment: fixed;
     color: #fffef8;
 }
 
 .page {
     min-height: 100vh;
-    min-height: 100svh;
     width: 100%;
+    padding: 30px 5%;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 30px 20px;
     position: relative;
     overflow: hidden;
 }
@@ -47,93 +36,153 @@ body {
 .page::before,
 .page::after {
     content: "";
-    position: absolute;
+    position: fixed;
     border-radius: 50%;
-    background: rgba(255,255,255,.07);
+    background: rgba(255,255,255,.06);
     pointer-events: none;
 }
 
 .page::before {
-    width: 380px;
-    height: 380px;
+    width: 400px;
+    height: 400px;
     top: -180px;
-    left: -120px;
+    right: -100px;
 }
 
 .page::after {
-    width: 450px;
-    height: 450px;
-    bottom: -250px;
-    right: -150px;
+    width: 350px;
+    height: 350px;
+    bottom: -180px;
+    left: -100px;
 }
 
-.content {
-    width: 100%;
-    max-width: 850px;
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     position: relative;
     z-index: 1;
 }
 
 .brand {
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 800;
-    letter-spacing: 7px;
+    letter-spacing: 6px;
     color: #f1e4b9;
-    margin-bottom: 30px;
 }
 
 .preview-label {
-    display: inline-block;
+    display: none;
     background: rgba(245,236,210,.18);
     color: #fff0bd;
     border: 1px solid rgba(255,240,189,.5);
-    padding: 7px 17px;
+    padding: 7px 16px;
     border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.main-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(320px, 1.7fr) minmax(180px, 1fr);
+    align-items: center;
+    gap: 30px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 30px auto;
+    position: relative;
+    z-index: 1;
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+}
+
+.left-side {
+    text-align: left;
+    align-items: flex-start;
+}
+
+.right-side {
+    text-align: right;
+    align-items: flex-end;
+}
+
+.welcome-title {
+    font-size: clamp(25px, 3vw, 40px);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.side-description {
+    color: #e5eadf;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.side-label {
+    color: #f1e4b9;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 2px;
-    margin-bottom: 18px;
+    text-transform: uppercase;
 }
 
-h1 {
-    font-size: clamp(29px, 5vw, 46px);
+.total-points {
+    color: #fff0bd;
+    font-size: 25px;
     font-weight: 800;
-    line-height: 1.2;
-    margin-bottom: 12px;
 }
 
-.subtitle {
+.points-caption {
     color: #e5eadf;
-    font-size: 14px;
-    line-height: 1.8;
-    margin-bottom: 35px;
+    font-size: 12px;
 }
 
-.egg-section {
-    width: 100%;
-    max-width: 650px;
-    margin: 0 auto;
-    padding: 20px;
-}
-
-.egg-section h2 {
-    font-size: 23px;
+.logout-btn {
+    background: rgba(255,255,255,.1);
+    color: #fffef8;
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 30px;
+    padding: 11px 23px;
+    font-family: inherit;
+    font-size: 12px;
     font-weight: 700;
-    margin-bottom: 10px;
+    cursor: pointer;
+}
+
+.center-section {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.center-section h2 {
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 700;
+    margin-bottom: 8px;
 }
 
 .egg-description {
-    color: #e5eadf;
     font-size: 13px;
+    color: #e5eadf;
     line-height: 1.7;
 }
 
 .egg {
-    font-size: clamp(90px, 15vw, 130px);
-    margin: 25px 0;
+    font-size: clamp(120px, 18vw, 190px);
+    line-height: 1.3;
+    margin: 22px 0;
     display: inline-block;
-    filter: drop-shadow(0 12px 15px rgba(0,0,0,.2));
-    transition: transform .3s;
+    filter: drop-shadow(0 15px 18px rgba(0,0,0,.22));
 }
 
 .egg.shaking {
@@ -158,13 +207,6 @@ h1 {
 
 button {
     font-family: inherit;
-    border: none;
-    cursor: pointer;
-    border-radius: 30px;
-    padding: 14px 32px;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 1px;
     transition: .25s ease;
 }
 
@@ -172,36 +214,63 @@ button:hover {
     transform: translateY(-3px);
 }
 
-button:disabled {
-    cursor: not-allowed;
-    opacity: .65;
-    transform: none;
-}
-
 .hatch-btn {
     background: linear-gradient(135deg, #f1dfaa, #d4b76b);
     color: #244432;
-    box-shadow: 0 7px 20px rgba(0,0,0,.18);
+    border: none;
+    border-radius: 30px;
+    padding: 15px 38px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,.2);
+}
+
+.hatch-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .status {
     font-size: 12px;
     color: #e5eadf;
-    margin-top: 18px;
+    margin-top: 17px;
 }
 
 .reward {
     display: none;
     width: 100%;
-    max-width: 550px;
-    margin: 28px auto 0;
-    padding: 25px 22px;
-    border-radius: 20px;
-    background: rgba(255,254,248,.14);
+    max-width: 600px;
+    margin: 25px auto 0;
+    padding: 23px;
+    border-radius: 18px;
+    background: rgba(255,255,255,.14);
     border: 1px solid rgba(255,255,255,.35);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    text-align: center;
     animation: appear .5s ease;
+}
+
+.reward h3 {
+    color: #fff0bd;
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.reward p {
+    color: #fffef8;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.reward .points {
+    color: #ffe3a0;
+    font-size: 14px;
+    font-weight: 800;
+    margin-top: 10px;
 }
 
 @keyframes appear {
@@ -215,93 +284,105 @@ button:disabled {
     }
 }
 
-.reward h3 {
-    color: #fff0bd;
-    font-size: 20px;
-    margin-bottom: 12px;
-}
-
-.reward p {
-    color: #fffef8;
-    font-size: 15px;
-    line-height: 1.8;
-}
-
-.points {
-    font-size: 15px;
-    font-weight: 800;
-    color: #ffe3a0;
-    margin-top: 12px;
-}
-
-.total-points {
-    color: #fff0bd;
-    font-size: 13px;
-    font-weight: 700;
-    margin-top: 25px;
-}
-
-.actions {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 13px;
-    margin-top: 28px;
-}
-
-.start-btn {
-    background: #fffef8;
-    color: #244432;
-    min-width: 190px;
-    box-shadow: 0 7px 20px rgba(0,0,0,.15);
-}
-
-.logout-btn {
-    background: rgba(255,255,255,.1);
-    color: #fffef8;
-    border: 1px solid rgba(255,255,255,.55);
-}
-
 .footer {
-    margin-top: 38px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-top: 1px solid rgba(255,255,255,.2);
+    padding-top: 20px;
+    margin-top: 10px;
+}
+
+.footer-text {
     font-size: 10px;
     color: #e5eadf;
     letter-spacing: 2px;
 }
 
-@media(max-width: 500px) {
+.start-btn {
+    background: #fffef8;
+    color: #244432;
+    border: none;
+    border-radius: 30px;
+    padding: 13px 27px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+@media(max-width: 850px) {
+    .main-layout {
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+    }
+
+    .center-section {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+
+    .left-side {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .right-side {
+        grid-column: 2;
+        grid-row: 2;
+    }
+}
+
+@media(max-width: 550px) {
     .page {
-        padding: 35px 18px;
+        padding: 22px 18px;
     }
 
     .brand {
-        margin-bottom: 25px;
+        font-size: 15px;
+        letter-spacing: 4px;
     }
 
-    .subtitle {
-        margin-bottom: 20px;
-    }
-
-    .egg-section {
-        padding: 15px 5px;
-    }
-
-    .egg {
-        margin: 20px 0;
-    }
-
-    .actions {
+    .main-layout {
+        display: flex;
         flex-direction: column;
+        gap: 30px;
+        margin: 35px auto;
+    }
+
+    .center-section {
+        order: 1;
+    }
+
+    .left-side {
+        order: 2;
+        text-align: center;
         align-items: center;
     }
 
-    .actions button {
-        width: 100%;
-        max-width: 300px;
+    .right-side {
+        order: 3;
+        text-align: center;
+        align-items: center;
     }
 
-    .reward {
-        padding: 22px 16px;
+    .egg {
+        font-size: 125px;
+    }
+
+    .welcome-title {
+        font-size: 27px;
+    }
+
+    .footer {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .start-btn {
+        width: 100%;
     }
 }
 </style>
@@ -310,22 +391,33 @@ button:disabled {
 <body>
 
 <div class="page">
-    <main class="content">
 
+    <header class="header">
         <div class="brand">MATHIQUE</div>
+        <div id="previewLabel" class="preview-label">PREVIEW MODE</div>
+    </header>
 
-        <div id="previewLabel" class="preview-label" style="display:none;">
-            PREVIEW MODE
-        </div>
+    <main class="main-layout">
 
-        <h1>Welcome, <span id="studentName">Student</span>!</h1>
+        <section class="side left-side">
+            <div class="side-label">Your Learning Journey</div>
 
-        <p class="subtitle">
-            Your learning journey continues here.<br>
-            Make today count!
-        </p>
+            <h1 class="welcome-title">
+                Welcome,<br>
+                <span id="studentName">Student</span>!
+            </h1>
 
-        <section class="egg-section">
+            <p class="side-description">
+                Your learning journey continues here.
+                Make today count!
+            </p>
+
+            <button class="logout-btn" id="logoutBtn">
+                LOG OUT
+            </button>
+        </section>
+
+        <section class="center-section">
 
             <h2>🥚 Daily Mystery Egg</h2>
 
@@ -335,11 +427,9 @@ button:disabled {
 
             <div class="egg" id="egg">🥚</div>
 
-            <div>
-                <button class="hatch-btn" id="hatchBtn">
-                    HATCH MY EGG
-                </button>
-            </div>
+            <button class="hatch-btn" id="hatchBtn">
+                HATCH MY EGG
+            </button>
 
             <p class="status" id="eggStatus">
                 Your mystery egg is ready!
@@ -353,25 +443,30 @@ button:disabled {
 
         </section>
 
-        <div class="total-points" id="totalPoints">
-            Total Points: Preview Only
-        </div>
+        <section class="side right-side">
+            <div class="side-label">Your Achievement</div>
 
-        <div class="actions">
-            <button class="start-btn" id="startBtn">
-                GET STARTED →
-            </button>
+            <div class="total-points" id="totalPoints">
+                Preview Only
+            </div>
 
-            <button class="logout-btn" id="logoutBtn">
-                LOG OUT
-            </button>
-        </div>
+            <p class="points-caption">
+                Total Points
+            </p>
+        </section>
 
-        <div class="footer">
+    </main>
+
+    <footer class="footer">
+        <div class="footer-text">
             MATHEMATICS LEARNING DATABASE
         </div>
 
-    </main>
+        <button class="start-btn" id="startBtn">
+            GET STARTED →
+        </button>
+    </footer>
+
 </div>
 
 <script type="module">
@@ -410,7 +505,7 @@ function enablePreviewMode() {
 
     previewLabel.style.display = 'inline-block';
     studentName.textContent = 'Student';
-    totalPoints.textContent = 'Total Points: Preview Only';
+    totalPoints.textContent = 'Preview Only';
 
     egg.textContent = '🥚';
     eggStatus.textContent = 'Preview Mode — Try the Mystery Egg!';
@@ -466,7 +561,7 @@ async function loadTotalPoints() {
             0
         );
 
-        totalPoints.textContent = `Total Points: ${total}`;
+        totalPoints.textContent = total;
     }
 }
 
