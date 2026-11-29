@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATHIQUE | Welcome</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #173d2d, #315d45, #496d55);
+    color: #FFFEF8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.container {
+    width: 100%;
+    max-width: 850px;
+    text-align: center;
+}
+
+.brand {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 5px;
+    color: #e5d6a5;
+    margin-bottom: 25px;
+}
+
+.welcome-card {
+    background: #FFFEF8;
+    color: #244432;
+    border-radius: 25px;
+    padding: 45px 30px;
+    box-shadow: 0 15px 45px rgba(0,0,0,.22);
+}
+
+.welcome-card h1 {
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #718273;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.egg-section {
+    background: #f1f3e9;
+    border-radius: 20px;
+    padding: 30px 20px;
+    margin: 25px 0;
+}
+
+.egg-section h2 {
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.egg-section p {
+    color: #718273;
+    font-size: 13px;
+}
+
+.egg {
+    font-size: 100px;
+    margin: 18px 0;
+    display: inline-block;
+    transition: transform .3s;
+}
+
+.egg.shaking {
+    animation: shake .5s infinite;
+}
+
+.egg.hatched {
+    animation: hatch .7s ease forwards;
+}
+
+@keyframes shake {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-12deg); }
+    75% { transform: rotate(12deg); }
+}
+
+@keyframes hatch {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(.7); opacity: .3; }
+}
+
+button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    border-radius: 12px;
+    padding: 13px 28px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+.hatch-btn {
+    background: #315d45;
+    color: white;
+}
+
+.hatch-btn:disabled {
+    background: #aab5a8;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.reward {
+    display: none;
+    background: #fff;
+    border: 2px dashed #9aaa83;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 20px auto 0;
+    max-width: 500px;
+}
+
+.reward h3 {
+    color: #315d45;
+    margin-bottom: 8px;
+}
+
+.reward p {
+    color: #526653;
+    font-size: 14px;
+}
+
+.points {
+    font-size: 15px;
+    font-weight: 700;
+    color: #a17b35;
+    margin-top: 12px;
+}
+
+.status {
+    font-size: 13px;
+    color: #718273;
+    margin-top: 12px;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.start-btn {
+    background: #d4b76b;
+    color: #243c2c;
+    min-width: 190px;
+}
+
+.logout-btn {
+    background: transparent;
+    color: #526653;
+    border: 1px solid #aab5a8;
+}
+
+.total-points {
+    color: #a17b35;
+    font-weight: 700;
+    margin-top: 15px;
+}
+
+.footer {
+    margin-top: 25px;
+    font-size: 11px;
+    color: #d8e1d7;
+    letter-spacing: 1px;
+}
+
+@media(max-width: 500px) {
+    .welcome-card {
+        padding: 30px 18px;
+    }
+
+    .egg {
+        font-size: 80px;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    .actions button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="brand">MATHIQUE</div>
+
+    <main class="welcome-card">
+
+        <h1>Welcome, <span id="studentName">Student</span>!</h1>
+
+        <p class="subtitle">
+            Your learning journey continues here. Make today count!
+        </p>
+
+        <section class="egg-section">
+
+            <h2>🥚 Daily Mystery Egg</h2>
+
+            <p>
+                Hatch your mystery egg and discover your surprise for today!
+            </p>
+
+            <div class="egg" id="egg">🥚</div>
+
+            <br>
+
+            <button class="hatch-btn" id="hatchBtn" disabled>
+                LOADING...
+            </button>
+
+            <p class="status" id="eggStatus">
+                Checking your daily reward...
+            </p>
+
+            <div class="reward" id="rewardBox">
+                <h3 id="rewardTitle">Your Surprise!</h3>
+                <p id="rewardMessage"></p>
+                <div class="points" id="rewardPoints"></div>
+            </div>
+
+        </section>
+
+        <div class="total-points" id="totalPoints">
+            Total Points: 0
+        </div>
+
+        <div class="actions">
+
+            <button class="start-btn" id="startBtn">
+                GET STARTED →
+            </button>
+
+            <button class="logout-btn" id="logoutBtn">
+                LOG OUT
+            </button>
+
+        </div>
+
+    </main>
+
+    <div class="footer">
+        MATHEMATICS LEARNING DATABASE
+    </div>
+
+</div>
+
+<script type="module">
+import { supabase } from '../js/supabase.js';
+
+const studentName = document.getElementById('studentName');
+const egg = document.getElementById('egg');
+const hatchBtn = document.getElementById('hatchBtn');
+const eggStatus = document.getElementById('eggStatus');
+const rewardBox = document.getElementById('rewardBox');
+const rewardTitle = document.getElementById('rewardTitle');
+const rewardMessage = document.getElementById('rewardMessage');
+const rewardPoints = document.getElementById('rewardPoints');
+const totalPoints = document.getElementById('totalPoints');
+
+let currentUser = null;
+
+function showError(message) {
+    eggStatus.textContent = message;
+    hatchBtn.disabled = true;
+    hatchBtn.textContent = 'UNAVAILABLE';
+}
+
+function displayReward(reward) {
+    if (!reward) return;
+
+    rewardBox.style.display = 'block';
+
+    if (reward.reward_type === 'points') {
+        rewardTitle.textContent = '🎉 Congratulations!';
+        rewardPoints.textContent = `+${reward.points} BONUS POINTS`;
+    } else {
+        rewardTitle.textContent = '🌟 A Message for You!';
+        rewardPoints.textContent = '';
+    }
+
+    rewardMessage.textContent = reward.reward_message;
+}
+
+async function loadTotalPoints() {
+    const { data, error } = await supabase
+        .from('daily_egg_rewards')
+        .select('points')
+        .eq('user_id', currentUser.id);
+
+    if (error) {
+        console.error('Points error:', error);
+        return;
+    }
+
+    const total = (data || []).reduce(
+        (sum, item) => sum + Number(item.points || 0),
+        0
+    );
+
+    totalPoints.textContent = `Total Points: ${total}`;
+}
+
+async function loadDailyEgg() {
+    const { data, error } = await supabase
+        .from('daily_egg_rewards')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('hatch_date', { ascending: false })
+        .limit(1);
+
+    if (error) {
+        console.error(error);
+        showError('Unable to load your daily egg. Please refresh.');
+        return;
+    }
+
+    const today = new Date().toLocaleDateString('en-CA', {
+        timeZone: 'Asia/Manila'
+    });
+
+    const todaysReward = data?.find(
+        item => item.hatch_date === today
+    );
+
+    if (todaysReward) {
+        egg.textContent = '🐣';
+        displayReward(todaysReward);
+        eggStatus.textContent = 'You have already hatched your egg today. Come back tomorrow!';
+        hatchBtn.textContent = 'ALREADY HATCHED';
+        hatchBtn.disabled = true;
+    } else {
+        egg.textContent = '🥚';
+        eggStatus.textContent = 'Your mystery egg is ready!';
+        hatchBtn.textContent = 'HATCH MY EGG';
+        hatchBtn.disabled = false;
+    }
+}
+
+async function initializePage() {
+    const { data: sessionData, error: sessionError } =
+        await supabase.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        window.location.href = '../index.html';
+        return;
+    }
+
+    currentUser = sessionData.session.user;
+
+    const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('full_name, role')
+        .eq('user_id', currentUser.id)
+        .single();
+
+    if (error || !profile || profile.role !== 'student') {
+        window.location.href = '../index.html';
+        return;
+    }
+
+    studentName.textContent = profile.full_name || 'Student';
+
+    await loadDailyEgg();
+    await loadTotalPoints();
+}
+
+hatchBtn.addEventListener('click', async () => {
+    if (!currentUser || hatchBtn.disabled) return;
+
+    hatchBtn.disabled = true;
+    hatchBtn.textContent = 'HATCHING...';
+    egg.classList.add('shaking');
+    eggStatus.textContent = 'Your surprise is being revealed...';
+
+    const { data, error } = await supabase.rpc('hatch_daily_egg');
+
+    egg.classList.remove('shaking');
+
+    if (error) {
+        console.error(error);
+        eggStatus.textContent = error.message;
+        hatchBtn.textContent = 'TRY AGAIN';
+        hatchBtn.disabled = false;
+        return;
+    }
+
+    const reward = Array.isArray(data) ? data[0] : data;
+
+    if (!reward) {
+        eggStatus.textContent = 'No reward was returned. Please refresh.';
+        hatchBtn.textContent = 'TRY AGAIN';
+        hatchBtn.disabled = false;
+        return;
+    }
+
+    egg.classList.add('hatched');
+    egg.textContent = '🐣';
+
+    displayReward(reward);
+
+    eggStatus.textContent = 'Your daily mystery egg has been hatched!';
+    hatchBtn.textContent = 'ALREADY HATCHED';
+
+    await loadTotalPoints();
+});
+
+document.getElementById('startBtn').addEventListener('click', () => {
+    window.location.href = './dashboard.html';
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        alert('Unable to log out. Please try again.');
+        return;
+    }
+
+    window.location.href = '../index.html';
+});
+
+initializePage();
+</script>
+
+</body>
+</html>
