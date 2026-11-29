@@ -268,6 +268,7 @@
 
 </div>
 
+
 <script type="module">
     import { supabase } from '../js/supabase.js';
 
@@ -277,6 +278,7 @@
     const BUCKET = 'module-submissions';
 
     let currentUser = null;
+    let isAdmin = false;
     let submissions = [];
 
     function escapeHTML(value) {
@@ -291,44 +293,7 @@
 
     function formatDate(value) {
         if (!value) return 'Not available';
-
         return new Date(value).toLocaleString();
-    }
-
-    async function initialize() {
-        try {
-            const { data: sessionData, error: sessionError } =
-                await supabase.auth.getSession();
-
-            if (sessionError) throw sessionError;
-
-            currentUser = sessionData.session?.user;
-
-            if (!currentUser) {
-                window.location.href = '../index.html';
-                return;
-            }
-
-            const { data: profile, error: profileError } = await supabase
-                .from('profiles')
-                .select('role')
-                .eq('user_id', currentUser.id)
-                .single();
-
-            if (profileError) throw profileError;
-
-            if (profile.role !== 'teacher') {
-                alert('Teacher access only.');
-                window.location.href = '../index.html';
-                return;
-            }
-
-            await loadSubmissions();
-
-        } catch (error) {
-            console.error(error);
-            showMessage('Unable to open submissions: ' + error.message);
-        }
     }
 
     function showMessage(message) {
@@ -337,11 +302,74 @@
         `;
     }
 
+    async function initialize() {
+        try {
+            const {
+                data: { session },
+                error: sessionError
+            } = await supabase.auth.getSession();
+
+            if (sessionError) throw sessionError;
+
+            if (!session) {
+                alert('Please log in first.');
+                window.location.replace('../index.html');
+                return;
+            }
+
+            currentUser = session.user;
+
+            const { data: profile, error: profileError } =
+                await supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('user_id', currentUser.id)
+                    .maybeSingle();
+
+            if (profileError) throw profileError;
+
+            if (!profile) {
+                alert('Unable to verify your account.');
+                window.location.replace('../index.html');
+                return;
+            }
+
+            const role = profile.role?.toLowerCase();
+
+            if (role !== 'admin' && role !== 'teacher') {
+                alert('Access denied.');
+                window.location.replace('../index.html');
+                return;
+            }
+
+            isAdmin = role === 'admin';
+
+            if (isAdmin) {
+                document.querySelector('.header p').textContent =
+                    'Admin Preview: View submission records from all teachers. This page is read-only.';
+
+                const notice = document.createElement('div');
+                notice.className = 'message';
+                notice.style.marginBottom = '20px';
+                notice.textContent =
+                    'ADMIN READ-ONLY VIEW: You can inspect submission records, but cannot provide feedback or change submission status. Private uploaded pictures are not displayed.';
+                
+                document.querySelector('.toolbar').before(notice);
+            }
+
+            await loadSubmissions();
+
+        } catch (error) {
+            console.error('Initialization error:', error);
+            showMessage('Unable to open submissions: ' + error.message);
+        }
+    }
+
     async function loadSubmissions() {
         submissionList.innerHTML =
             '<div class="message">Loading submissions...</div>';
 
-        const { data, error } = await supabase
+        let query = supabase
             .from('submissions')
             .select(`
                 id,
@@ -358,8 +386,15 @@
                     week_number,
                     teacher_id
                 )
-            `)
-            .eq('modules.teacher_id', currentUser.id)
+            `);
+
+        // Teachers see only their own students' submissions.
+        // Admins can view all submission records.
+        if (!isAdmin) {
+            query = query.eq('modules.teacher_id', currentUser.id);
+        }
+
+        const { data, error } = await query
             .order('submitted_at', { ascending: false });
 
         if (error) throw error;
@@ -367,7 +402,7 @@
         submissions = data || [];
 
         await loadStudentProfiles();
-        displaySubmissions();
+        await displaySubmissions();
     }
 
     async function loadStudentProfiles() {
@@ -396,7 +431,8 @@
         );
 
         submissions.forEach(item => {
-            item.studentProfile = profileMap.get(item.student_id) || null;
+            item.studentProfile =
+                profileMap.get(item.student_id) || null;
         });
     }
 
@@ -448,54 +484,60 @@
                     </span>
                 </div>
 
+                ${isAdmin ? `
+                    <p class="student-info">
+                        <strong>Teacher Account ID:</strong>
+                        ${escapeHTML(module.teacher_id)}
+                    </p>
+                ` : ''}
+
                 <p class="date-info">
                     Submitted: ${escapeHTML(formatDate(item.submitted_at))}
                 </p>
 
                 <div class="picture-list">
-                    Loading pictures...
+                    ${isAdmin
+                        ? 'Private student pictures are not available in Admin Preview.'
+                        : 'Loading pictures...'}
                 </div>
 
-                ${
-                    item.feedback
-                    ? `
-                        <div class="feedback-box">
-                            <strong>Teacher Feedback:</strong>
-                            <br>
-                            ${escapeHTML(item.feedback)}
-                        </div>
-                    `
-                    : ''
-                }
+                ${item.feedback ? `
+                    <div class="feedback-box">
+                        <strong>Teacher Feedback:</strong>
+                        <br>
+                        ${escapeHTML(item.feedback)}
+                    </div>
+                ` : ''}
 
-                ${
-                    item.checked_at
-                    ? `<p class="date-info">Checked: ${escapeHTML(formatDate(item.checked_at))}</p>`
-                    : ''
-                }
+                ${item.checked_at ? `
+                    <p class="date-info">
+                        Checked: ${escapeHTML(formatDate(item.checked_at))}
+                    </p>
+                ` : ''}
 
-                ${
-                    item.status === 'submitted'
-                    ? `
-                        <button class="action-button" type="button">
-                            Review and Mark as Checked
-                        </button>
-                    `
-                    : ''
-                }
+                ${!isAdmin && item.status === 'submitted' ? `
+                    <button class="action-button" type="button">
+                        Review and Mark as Checked
+                    </button>
+                ` : ''}
             `;
 
             submissionList.appendChild(card);
 
-            await displayPictures(
-                item.file_paths || [],
-                card.querySelector('.picture-list')
-            );
+            // Only teachers can access their students' uploaded pictures.
+            if (!isAdmin) {
+                await displayPictures(
+                    item.file_paths || [],
+                    card.querySelector('.picture-list')
+                );
+            }
 
             const button = card.querySelector('.action-button');
 
             if (button) {
-                button.addEventListener('click', () => markAsChecked(item, button));
+                button.addEventListener('click', () =>
+                    markAsChecked(item, button)
+                );
             }
         }
     }
@@ -543,6 +585,8 @@
     }
 
     async function markAsChecked(item, button) {
+        if (isAdmin) return;
+
         const feedback = prompt(
             'Enter feedback for the student (optional):',
             item.feedback || ''
@@ -597,6 +641,3 @@
 
     initialize();
 </script>
-
-</body>
-</html>
