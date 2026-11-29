@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MATHIQUE | Teacher Learning Modules</title>
+    <title>MATHIQUE | Learning Modules</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -220,6 +220,22 @@
             font-size: 12px;
         }
 
+        .admin-notice {
+            background: #e1eee0;
+            color: #294b38;
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .teacher-label {
+            display: inline-block;
+            margin-top: 8px;
+            color: #718675;
+            font-size: 12px;
+        }
+
         @media (max-width: 600px) {
             body {
                 padding: 18px;
@@ -254,17 +270,26 @@
 <div class="container">
 
     <a class="back-link" href="dashboard.html">
-        ← Back to Teacher Dashboard
+        ← Back to Dashboard
     </a>
 
     <div class="header">
         <h1>Learning Modules</h1>
-        <p>Create and manage weekly mathematics lessons for your students.</p>
+        <p id="pageDescription">
+            View and manage weekly mathematics lessons.
+        </p>
+    </div>
+
+    <div id="adminNotice" class="admin-notice" hidden>
+        Admin Preview: You can view all teachers' learning modules and lessons.
+        Editing and management actions are disabled.
     </div>
 
     <div class="toolbar">
         <h2>Weekly Modules</h2>
-        <button class="add-button" id="addWeekBtn">+ Add Week</button>
+        <button class="add-button" id="addWeekBtn">
+            + Add Week
+        </button>
     </div>
 
     <p class="message" id="message"></p>
@@ -281,8 +306,11 @@
     const weekList = document.getElementById('weekList');
     const message = document.getElementById('message');
     const addWeekBtn = document.getElementById('addWeekBtn');
+    const adminNotice = document.getElementById('adminNotice');
+    const pageDescription = document.getElementById('pageDescription');
 
     let currentUser = null;
+    let isAdmin = false;
 
     function showMessage(text) {
         message.textContent = text;
@@ -299,40 +327,65 @@
     }
 
     async function initialize() {
-        const { data: { session }, error } =
-            await supabase.auth.getSession();
+        try {
+            const { data: { session }, error } =
+                await supabase.auth.getSession();
 
-        if (error || !session) {
-            alert('Please log in first.');
-            window.location.href = '../index.html';
-            return;
+            if (error || !session) {
+                alert('Please log in first.');
+                window.location.href = '../index.html';
+                return;
+            }
+
+            currentUser = session.user;
+
+            const { data: profile, error: profileError } =
+                await supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('user_id', currentUser.id)
+                    .maybeSingle();
+
+            if (profileError || !profile) {
+                alert('Unable to verify your account.');
+                window.location.href = '../index.html';
+                return;
+            }
+
+            const role = profile.role?.toLowerCase();
+
+            if (role !== 'admin' && role !== 'teacher') {
+                alert('Access denied.');
+                window.location.href = '../index.html';
+                return;
+            }
+
+            isAdmin = role === 'admin';
+
+            if (isAdmin) {
+                addWeekBtn.hidden = true;
+                adminNotice.hidden = false;
+                pageDescription.textContent =
+                    'Admin read-only preview of all teachers’ learning modules.';
+            }
+
+            await loadModules();
+
+        } catch (error) {
+            console.error('Initialization error:', error);
+            weekList.textContent =
+                'Unable to initialize Learning Modules. Please try again.';
         }
-
-        currentUser = session.user;
-
-        const { data: profile, error: profileError } =
-            await supabase
-                .from('profiles')
-                .select('role')
-                .eq('user_id', currentUser.id)
-                .single();
-
-        if (profileError || profile?.role !== 'teacher') {
-            alert('Teacher access only.');
-            window.location.href = '../index.html';
-            return;
-        }
-
-        await loadModules();
     }
 
     async function loadModules() {
         weekList.textContent = 'Loading modules...';
 
-        const { data, error } = await supabase
+        let query = supabase
             .from('modules')
             .select(`
                 id,
+                teacher_id,
                 title,
                 week_number,
                 description,
@@ -343,12 +396,21 @@
                     content,
                     position
                 )
-            `)
-            .eq('teacher_id', currentUser.id)
+            `);
+
+        // Teachers only see their own modules.
+        // Admins can view all modules.
+        if (!isAdmin) {
+            query = query.eq('teacher_id', currentUser.id);
+        }
+
+        const { data, error } = await query
             .order('week_number', { ascending: true });
 
         if (error) {
-            weekList.textContent = 'Unable to load modules: ' + error.message;
+            console.error('Module loading error:', error);
+            weekList.textContent =
+                'Unable to load modules: ' + error.message;
             return;
         }
 
@@ -356,7 +418,11 @@
             weekList.innerHTML = `
                 <div class="empty-message">
                     <h3>No learning modules yet.</h3>
-                    <p>Click "+ Add Week" to create your first module.</p>
+                    <p>
+                        ${isAdmin
+                            ? 'There are currently no modules created by teachers.'
+                            : 'Click "+ Add Week" to create your first module.'}
+                    </p>
                 </div>
             `;
             return;
@@ -366,107 +432,144 @@
 
         data.forEach(module => {
             const lessons = (module.lessons || []).sort(
-                (a, b) => a.position - b.position
+                (a, b) => (a.position || 0) - (b.position || 0)
             );
 
             const card = document.createElement('div');
             card.className = 'week-card';
 
+            const teacherInfo = isAdmin
+                ? `<span class="teacher-label">
+                       Teacher account ID: ${escapeHTML(module.teacher_id)}
+                   </span>`
+                : '';
+
+            const weekActions = isAdmin ? '' : `
+                <div class="week-actions">
+                    <button class="small-button edit-button"
+                            data-action="edit-week">
+                        Edit
+                    </button>
+
+                    <button class="small-button delete-button"
+                            data-action="delete-week">
+                        Delete
+                    </button>
+
+                    <button class="small-button ${module.is_published ? 'unpublish-button' : 'publish-button'}"
+                            data-action="publish">
+                        ${module.is_published ? 'Unpublish' : 'Publish'}
+                    </button>
+                </div>
+            `;
+
+            const lessonHTML = lessons.length
+                ? lessons.map((lesson, index) => `
+                    <div class="lesson">
+                        <div>
+                            <h3>${index + 1}. ${escapeHTML(lesson.title)}</h3>
+                            <p>${escapeHTML(lesson.content || 'No lesson content added.')}</p>
+                        </div>
+
+                        ${isAdmin ? '' : `
+                            <div class="lesson-actions">
+                                <button class="small-button edit-button"
+                                        data-action="edit-lesson"
+                                        data-id="${lesson.id}">
+                                    Edit
+                                </button>
+
+                                <button class="small-button delete-button"
+                                        data-action="delete-lesson"
+                                        data-id="${lesson.id}">
+                                    Delete
+                                </button>
+                            </div>
+                        `}
+                    </div>
+                `).join('')
+                : '<p class="message">No lessons added yet.</p>';
+
             card.innerHTML = `
                 <div class="week-heading">
                     <div class="week-info">
-                        <h2>Week ${module.week_number}: ${escapeHTML(module.title)}</h2>
-                        <p>${escapeHTML(module.description || 'No description added.')}</p>
+                        <h2>
+                            Week ${module.week_number}: ${escapeHTML(module.title)}
+                        </h2>
+
+                        <p>
+                            ${escapeHTML(module.description || 'No description added.')}
+                        </p>
+
                         <span class="status ${module.is_published ? 'published' : 'draft'}">
                             ${module.is_published ? 'Published' : 'Draft'}
                         </span>
+
+                        ${teacherInfo}
                     </div>
 
-                    <div class="week-actions">
-                        <button class="small-button edit-button" data-action="edit-week">
-                            Edit
-                        </button>
-
-                        <button class="small-button delete-button" data-action="delete-week">
-                            Delete
-                        </button>
-
-                        <button class="small-button ${module.is_published ? 'unpublish-button' : 'publish-button'}"
-                                data-action="publish">
-                            ${module.is_published ? 'Unpublish' : 'Publish'}
-                        </button>
-                    </div>
+                    ${weekActions}
                 </div>
 
                 <div class="lesson-area">
                     <h3>Lessons</h3>
 
                     <div class="lesson-list">
-                        ${lessons.length ? lessons.map((lesson, index) => `
-                            <div class="lesson">
-                                <div>
-                                    <h3>${index + 1}. ${escapeHTML(lesson.title)}</h3>
-                                    <p>${escapeHTML(lesson.content || 'No lesson content added.')}</p>
-                                </div>
-
-                                <div class="lesson-actions">
-                                    <button class="small-button edit-button"
-                                            data-action="edit-lesson"
-                                            data-id="${lesson.id}">
-                                        Edit
-                                    </button>
-
-                                    <button class="small-button delete-button"
-                                            data-action="delete-lesson"
-                                            data-id="${lesson.id}">
-                                        Delete
-                                    </button>
-                                </div>
-                            </div>
-                        `).join('') : '<p class="message">No lessons added yet.</p>'}
+                        ${lessonHTML}
                     </div>
 
-                    <button class="lesson-add" data-action="add-lesson">
-                        + Add Lesson
-                    </button>
+                    ${isAdmin ? '' : `
+                        <button class="lesson-add" data-action="add-lesson">
+                            + Add Lesson
+                        </button>
+                    `}
                 </div>
             `;
 
-            card.querySelector('[data-action="edit-week"]').addEventListener(
-                'click', () => editWeek(module)
-            );
+            // Admin has no editing controls.
+            if (!isAdmin) {
+                card.querySelector('[data-action="edit-week"]')
+                    .addEventListener('click', () => editWeek(module));
 
-            card.querySelector('[data-action="delete-week"]').addEventListener(
-                'click', () => deleteWeek(module)
-            );
+                card.querySelector('[data-action="delete-week"]')
+                    .addEventListener('click', () => deleteWeek(module));
 
-            card.querySelector('[data-action="publish"]').addEventListener(
-                'click', () => togglePublish(module)
-            );
+                card.querySelector('[data-action="publish"]')
+                    .addEventListener('click', () => togglePublish(module));
 
-            card.querySelector('[data-action="add-lesson"]').addEventListener(
-                'click', () => addLesson(module, lessons.length)
-            );
+                card.querySelector('[data-action="add-lesson"]')
+                    .addEventListener('click', () => addLesson(module, lessons.length));
 
-            card.querySelectorAll('[data-action="edit-lesson"]').forEach(button => {
-                button.addEventListener('click', () => {
-                    const lesson = lessons.find(item => item.id === button.dataset.id);
-                    editLesson(lesson);
-                });
-            });
+                card.querySelectorAll('[data-action="edit-lesson"]')
+                    .forEach(button => {
+                        button.addEventListener('click', () => {
+                            const lesson = lessons.find(
+                                item => item.id === button.dataset.id
+                            );
 
-            card.querySelectorAll('[data-action="delete-lesson"]').forEach(button => {
-                button.addEventListener('click', () => {
-                    const lesson = lessons.find(item => item.id === button.dataset.id);
-                    deleteLesson(lesson);
-                });
-            });
+                            if (lesson) editLesson(lesson);
+                        });
+                    });
+
+                card.querySelectorAll('[data-action="delete-lesson"]')
+                    .forEach(button => {
+                        button.addEventListener('click', () => {
+                            const lesson = lessons.find(
+                                item => item.id === button.dataset.id
+                            );
+
+                            if (lesson) deleteLesson(lesson);
+                        });
+                    });
+            }
 
             weekList.appendChild(card);
         });
     }
 
     async function addWeek() {
+        if (isAdmin) return;
+
         const title = prompt('Enter week title:');
         if (!title || !title.trim()) return;
 
@@ -499,6 +602,8 @@
     }
 
     async function editWeek(module) {
+        if (isAdmin) return;
+
         const title = prompt('Edit week title:', module.title);
         if (!title || !title.trim()) return;
 
@@ -526,6 +631,8 @@
     }
 
     async function deleteWeek(module) {
+        if (isAdmin) return;
+
         if (!confirm(`Delete Week ${module.week_number} and all its lessons?`)) {
             return;
         }
@@ -546,6 +653,8 @@
     }
 
     async function togglePublish(module) {
+        if (isAdmin) return;
+
         const newStatus = !module.is_published;
 
         const { error } = await supabase
@@ -564,6 +673,8 @@
     }
 
     async function addLesson(module, lessonCount) {
+        if (isAdmin) return;
+
         const title = prompt('Enter lesson title:');
         if (!title || !title.trim()) return;
 
@@ -588,6 +699,8 @@
     }
 
     async function editLesson(lesson) {
+        if (isAdmin) return;
+
         const title = prompt('Edit lesson title:', lesson.title);
         if (!title || !title.trim()) return;
 
@@ -614,6 +727,8 @@
     }
 
     async function deleteLesson(lesson) {
+        if (isAdmin) return;
+
         if (!confirm(`Delete "${lesson.title}"?`)) return;
 
         const { error } = await supabase
