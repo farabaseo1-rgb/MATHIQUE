@@ -63,16 +63,17 @@
       font-weight: 500;
     }
 
-    input {
+    input, select {
       width: 100%;
       padding: 12px;
       border: 1px solid #ccc;
       border-radius: 8px;
       font-family: inherit;
       font-size: 14px;
+      background: white;
     }
 
-    input:focus {
+    input:focus, select:focus {
       outline: 2px solid #718A70;
       border-color: #718A70;
     }
@@ -185,6 +186,15 @@
     <h2>Welcome Back!</h2>
 
     <form id="loginForm">
+
+      <label for="loginRole">Select Portal</label>
+      <select id="loginRole" required>
+        <option value="">Choose your portal</option>
+        <option value="admin">Admin</option>
+        <option value="teacher">Teacher (TC)</option>
+        <option value="student">Student</option>
+      </select>
+
       <label for="loginEmail">Email Address</label>
       <input
         id="loginEmail"
@@ -373,10 +383,8 @@
 
   // MESSAGE
   function showMessage(message, type) {
-
     messageBox.textContent = message;
     messageBox.className = 'message ' + type;
-
   }
 
   // BUTTON LOADING
@@ -393,9 +401,7 @@
   }
 
   document.querySelectorAll('form button[type="submit"]').forEach(button => {
-
     button.dataset.originalText = button.textContent;
-
   });
 
   // REGISTRATION
@@ -457,69 +463,87 @@
 
   });
 
-  // LOGIN
+  // LOGIN WITH PORTAL SELECTION
   document.getElementById('loginForm').addEventListener('submit', async event => {
 
     event.preventDefault();
 
     const form = event.currentTarget;
 
+    const selectedRole = document.getElementById('loginRole').value;
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
+
+    if (!selectedRole) {
+      showMessage('Please select a portal first.', 'error');
+      return;
+    }
 
     setLoading(form, true);
 
     try {
 
+      // AUTHENTICATE USER
       const { data, error } = await supabase.auth.signInWithPassword({
-
         email,
         password
-
       });
 
       if (error) throw error;
 
+      // GET ACCOUNT PROFILE
       const { data: profile, error: profileError } = await supabase
-
         .from('profiles')
-
         .select('role, is_developer')
-
         .eq('user_id', data.user.id)
-
         .single();
 
       if (profileError || !profile) {
         throw new Error('Unable to verify account access.');
       }
 
-      // NORMALIZE ROLE
-      const role = profile.role?.trim().toLowerCase();
+      const actualRole = profile.role?.trim().toLowerCase();
+      const isDeveloper = profile.is_developer === true;
 
-      // ROLE REDIRECT
-      if (role === 'admin') {
+      // CHECK SELECTED PORTAL PERMISSION
+      if (selectedRole === 'admin') {
 
-        window.location.href = './admin/dashboard.html';
+        if (actualRole !== 'admin' && !isDeveloper) {
+          throw new Error('This account is not authorized to access the Admin Portal.');
+        }
 
-      } else if (role === 'teacher') {
-
-        window.location.href = './teacher/dashboard.html';
-
-      } else if (role === 'student') {
-
-        // STUDENTS NOW GO TO THE NEW WELCOME PAGE
-        window.location.href = './student/welcome.html';
-
-      } else if (profile.is_developer === true) {
-
-        window.location.href = './teacher/dashboard.html';
-
-      } else {
-
-        throw new Error('Unknown account role: ' + role);
+        window.location.replace('./admin/dashboard.html');
+        return;
 
       }
+
+      if (selectedRole === 'teacher') {
+
+        if (
+          actualRole !== 'teacher' &&
+          actualRole !== 'admin' &&
+          !isDeveloper
+        ) {
+          throw new Error('This account is not authorized to access the Teacher Portal.');
+        }
+
+        window.location.replace('./teacher/dashboard.html');
+        return;
+
+      }
+
+      if (selectedRole === 'student') {
+
+        if (actualRole !== 'student') {
+          throw new Error('This account is not authorized to access the Student Portal.');
+        }
+
+        window.location.replace('./student/welcome.html');
+        return;
+
+      }
+
+      throw new Error('Invalid portal selection.');
 
     } catch (error) {
 
@@ -539,7 +563,6 @@
     event.preventDefault();
 
     const form = event.currentTarget;
-
     const email = document.getElementById('resetEmail').value.trim();
 
     setLoading(form, true);
@@ -547,9 +570,7 @@
     try {
 
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-
         redirectTo: 'https://farabaseo1-rgb.github.io/MATHIQUE/'
-
       });
 
       if (error) throw error;
@@ -600,21 +621,16 @@
     const confirmPassword = document.getElementById('confirmNewPassword').value;
 
     if (!recoveryMode) {
-
       showMessage(
         'Please open the password-reset link from your email first.',
         'error'
       );
-
       return;
-
     }
 
     if (password !== confirmPassword) {
-
       showMessage('Passwords do not match.', 'error');
       return;
-
     }
 
     setLoading(form, true);
@@ -622,9 +638,7 @@
     try {
 
       const { error } = await supabase.auth.updateUser({
-
-        password: password
-
+        password
       });
 
       if (error) throw error;
@@ -675,7 +689,7 @@
 
 </script>
 
-<!-- MATHIQUE OFFLINE MODE REGISTRATION -->
+<!-- SERVICE WORKER -->
 <script>
 
   if ('serviceWorker' in navigator) {
