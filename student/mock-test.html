@@ -83,6 +83,7 @@
             color: #68776b;
             font-size: 13px;
             margin-bottom: 15px;
+            line-height: 1.8;
         }
 
         .status {
@@ -94,6 +95,17 @@
             font-size: 11px;
             font-weight: 700;
             margin-bottom: 12px;
+        }
+
+        .type-label {
+            display: inline-block;
+            background: #e8eee4;
+            color: #416b4e;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            margin: 0 5px 12px 0;
         }
 
         .empty {
@@ -115,6 +127,21 @@
             font-family: inherit;
             font-weight: 600;
             cursor: pointer;
+        }
+
+        .take-btn {
+            display: inline-block;
+            padding: 11px 20px;
+            background: #294b38;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .take-btn:hover {
+            background: #416b4e;
         }
 
         @media (max-width: 480px) {
@@ -158,141 +185,226 @@
 
 <script type="module">
 
-    import { supabase } from '../../js/supabase.js';
+import { supabase } from '../../js/supabase.js';
 
-    const testList = document.getElementById('testList');
-    const message = document.getElementById('message');
-    const refreshButton = document.getElementById('refreshButton');
-    const teacherTitle = document.getElementById('teacherTitle');
+const testList = document.getElementById('testList');
+const message = document.getElementById('message');
+const refreshButton = document.getElementById('refreshButton');
+const teacherTitle = document.getElementById('teacherTitle');
 
-    const selectedTeacher =
-        new URLSearchParams(window.location.search).get('teacher');
+const selectedTeacher =
+    new URLSearchParams(window.location.search).get('teacher');
 
-    const teachers = {
-        josephine: 'Josephine H. Lapuz',
-        maria: 'Maria Pauline B. Gonzales',
-        rochelle: 'Rochelle R. Carpio'
-    };
+const teachers = {
+    josephine: 'Josephine H. Lapuz',
+    maria: 'Maria Pauline B. Gonzales',
+    rochelle: 'Rochelle R. Carpio'
+};
 
-    const teacherName = teachers[selectedTeacher];
+const teacherName = teachers[selectedTeacher];
 
-    function escapeHTML(value) {
-        return String(value ?? '').replace(/[&<>"']/g, character => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#039;'
-        })[character]);
-    }
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[character]);
+}
 
-    teacherTitle.textContent =
-        teacherName ? teacherName + ' - Mock Test' : 'MOCK TEST';
+function formatDate(date) {
+    if (!date) return 'Not available';
 
-    async function loadTests() {
+    return new Date(date).toLocaleDateString();
+}
 
-        testList.innerHTML = '';
-        message.textContent = 'Loading mock tests...';
+function createCard(title, type, teacher, date) {
 
-        try {
+    const card = document.createElement('article');
+    card.className = 'test-card';
 
-            if (!teacherName) {
-                message.textContent =
-                    'Teacher not selected. Please select a teacher first.';
-                return;
-            }
+    card.innerHTML = `
+        <span class="type-label">${escapeHTML(type)}</span>
+        <span class="status">AVAILABLE</span>
 
-            // Find the selected teacher's profile.
+        <h2>${escapeHTML(title)}</h2>
 
-            const { data: teacher, error: teacherError } =
-                await supabase
-                    .from('profiles')
-                    .select('user_id, full_name')
-                    .eq('full_name', teacherName)
-                    .maybeSingle();
+        <p class="test-info">
+            Teacher: ${escapeHTML(teacher)}<br>
+            Date submitted: ${escapeHTML(formatDate(date))}
+        </p>
+    `;
 
-            if (teacherError) throw teacherError;
+    return card;
+}
 
-            if (!teacher) {
-                message.textContent =
-                    'Teacher profile not found.';
-                return;
-            }
+function getSafeURL(value) {
 
-            // Load only published tests belonging to this teacher.
+    try {
+        const url = new URL(value);
 
-            const { data: tests, error: testError } =
-                await supabase
-                    .from('pdf_mock_tests')
-                    .select('id, title, created_at')
-                    .eq('teacher_id', teacher.user_id)
-                    .eq('status', 'published')
-                    .order('created_at', { ascending: false });
-
-            if (testError) throw testError;
-
-            if (!tests || tests.length === 0) {
-
-                message.textContent = '';
-
-                testList.innerHTML = `
-                    <div class="empty">
-                        <div style="font-size:45px; margin-bottom:12px;">
-                            📝
-                        </div>
-
-                        <h2>No Mock Tests Available Yet</h2>
-
-                        <p style="font-size:14px; margin-top:10px;">
-                            ${escapeHTML(teacherName)} has no published
-                            mock tests available at the moment.
-                            Please check again later.
-                        </p>
-                    </div>
-                `;
-
-                return;
-            }
-
-            message.textContent =
-                tests.length + ' published mock test(s) available.';
-
-            tests.forEach(test => {
-
-                const card = document.createElement('article');
-
-                card.className = 'test-card';
-
-                card.innerHTML = `
-                    <span class="status">PUBLISHED</span>
-
-                    <h2>${escapeHTML(test.title)}</h2>
-
-                    <p class="test-info">
-                        Teacher: ${escapeHTML(teacherName)}<br>
-                        Published test<br>
-                        Date created:
-                        ${new Date(test.created_at).toLocaleDateString()}
-                    </p>
-                `;
-
-                testList.appendChild(card);
-
-            });
-
-        } catch (error) {
-
-            console.error(error);
-
-            message.textContent =
-                'Unable to load mock tests: ' + error.message;
-
+        if (
+            url.protocol === 'https:' ||
+            url.protocol === 'http:'
+        ) {
+            return url.href;
         }
+
+    } catch (error) {
+        console.error('Invalid mock test URL:', error);
     }
 
-    refreshButton.addEventListener('click', loadTests);
+    return null;
+}
 
-    loadTests();
+async function loadTests() {
+
+    testList.innerHTML = '';
+    message.textContent = 'Loading mock tests...';
+
+    refreshButton.disabled = true;
+
+    try {
+
+        if (!teacherName) {
+            message.textContent =
+                'Teacher not selected. Please select a teacher first.';
+            return;
+        }
+
+        // FIND SELECTED TEACHER
+
+        const { data: teacher, error: teacherError } =
+            await supabase
+                .from('profiles')
+                .select('user_id, full_name')
+                .eq('full_name', teacherName)
+                .maybeSingle();
+
+        if (teacherError) throw teacherError;
+
+        if (!teacher) {
+            message.textContent = 'Teacher profile not found.';
+            return;
+        }
+
+        // LOAD EXISTING PUBLISHED PDF TESTS
+
+        const { data: pdfTests, error: pdfError } =
+            await supabase
+                .from('pdf_mock_tests')
+                .select('id, title, created_at')
+                .eq('teacher_id', teacher.user_id)
+                .eq('status', 'published')
+                .order('created_at', { ascending: false });
+
+        if (pdfError) throw pdfError;
+
+        // LOAD TEACHER LINK SUBMISSIONS
+        // Pending links are also visible immediately.
+
+        const { data: linkTests, error: linkError } =
+            await supabase
+                .from('mock_test_uploads')
+                .select('id, title, test_url, created_at')
+                .eq('teacher_id', teacher.user_id)
+                .eq('submission_type', 'link')
+                .order('created_at', { ascending: false });
+
+        if (linkError) throw linkError;
+
+        let totalShown = 0;
+
+        // DISPLAY PDF TESTS
+
+        (pdfTests || []).forEach(test => {
+
+            const card = createCard(
+                test.title,
+                'PDF MOCK TEST',
+                teacherName,
+                test.created_at
+            );
+
+            testList.appendChild(card);
+            totalShown++;
+
+        });
+
+        // DISPLAY LINK TESTS
+
+        (linkTests || []).forEach(test => {
+
+            const safeURL = getSafeURL(test.test_url);
+
+            if (!safeURL) return;
+
+            const card = createCard(
+                test.title,
+                'ONLINE MOCK TEST',
+                teacherName,
+                test.created_at
+            );
+
+            const button = document.createElement('a');
+
+            button.className = 'take-btn';
+            button.href = safeURL;
+            button.target = '_blank';
+            button.rel = 'noopener noreferrer';
+            button.textContent = 'Take Mock Test';
+
+            card.appendChild(button);
+            testList.appendChild(card);
+
+            totalShown++;
+
+        });
+
+        if (totalShown === 0) {
+
+            message.textContent = '';
+
+            testList.innerHTML = `
+                <div class="empty">
+                    <div style="font-size:45px; margin-bottom:12px;">
+                        📝
+                    </div>
+
+                    <h2>No Mock Tests Available Yet</h2>
+
+                    <p style="font-size:14px; margin-top:10px;">
+                        ${escapeHTML(teacherName)} has no available
+                        mock tests at the moment.
+                        Please check again later.
+                    </p>
+                </div>
+            `;
+
+            return;
+        }
+
+        message.textContent =
+            totalShown + ' mock test(s) available.';
+
+    } catch (error) {
+
+        console.error('Mock test loading error:', error);
+
+        message.textContent =
+            'Unable to load mock tests: ' + error.message;
+
+    } finally {
+
+        refreshButton.disabled = false;
+
+    }
+}
+
+refreshButton.addEventListener('click', loadTests);
+
+loadTests();
 
 </script>
 
