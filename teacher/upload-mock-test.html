@@ -60,6 +60,39 @@
             font: inherit;
         }
 
+        .submission-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .option {
+            border: 1px solid #cbd8c9;
+            border-radius: 9px;
+            padding: 14px;
+            cursor: pointer;
+            background: #f7f8f2;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .option:has(input:checked) {
+            border: 2px solid #416b4e;
+            background: #e8f0e6;
+            color: #294b38;
+        }
+
+        .option input {
+            width: auto;
+            margin: 0 6px 0 0;
+            accent-color: #294b38;
+        }
+
+        .submission-section {
+            margin-top: 20px;
+        }
+
         button {
             width: 100%;
             padding: 13px;
@@ -88,6 +121,24 @@
             color: #718174;
             font-size: 13px;
         }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 20px 14px;
+            }
+
+            .card {
+                padding: 19px;
+            }
+
+            .submission-options {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 
@@ -98,7 +149,7 @@
     <a class="back" href="dashboard.html">← Back to Dashboard</a>
 
     <h1>Upload Mock Test</h1>
-    <p>Upload your prepared questionnaire and its separate answer key.</p>
+    <p>Submit your prepared mock test through PDF files or an online link.</p>
 
     <div class="card">
 
@@ -112,35 +163,84 @@
                 required
             >
 
-            <label for="questionnaire">Questionnaire PDF</label>
-            <input
-                type="file"
-                id="questionnaire"
-                accept=".pdf,application/pdf"
-                required
-            >
+            <label>Choose Submission Method</label>
 
-            <p class="note">
-                PDF containing questions and choices.
-            </p>
+            <div class="submission-options">
 
-            <label for="answerKey">Answer Key PDF</label>
-            <input
-                type="file"
-                id="answerKey"
-                accept=".pdf,application/pdf"
-                required
-            >
+                <label class="option">
+                    <input
+                        type="radio"
+                        name="submissionType"
+                        value="pdf"
+                        checked
+                    >
+                    Upload PDF
+                </label>
 
-            <p class="note">
-                Separate PDF containing correct answers.
-            </p>
+                <label class="option">
+                    <input
+                        type="radio"
+                        name="submissionType"
+                        value="link"
+                    >
+                    Submit Link
+                </label>
+
+            </div>
+
+            <!-- PDF SUBMISSION -->
+
+            <div id="pdfSection" class="submission-section">
+
+                <label for="questionnaire">Questionnaire PDF</label>
+                <input
+                    type="file"
+                    id="questionnaire"
+                    accept=".pdf,application/pdf"
+                    required
+                >
+
+                <p class="note">
+                    PDF containing questions and choices.
+                </p>
+
+                <label for="answerKey">Answer Key PDF</label>
+                <input
+                    type="file"
+                    id="answerKey"
+                    accept=".pdf,application/pdf"
+                    required
+                >
+
+                <p class="note">
+                    Separate PDF containing correct answers.
+                </p>
+
+            </div>
+
+            <!-- LINK SUBMISSION -->
+
+            <div id="linkSection" class="submission-section" hidden>
+
+                <label for="testUrl">Mock Test Link</label>
+
+                <input
+                    type="url"
+                    id="testUrl"
+                    placeholder="https://forms.google.com/..."
+                >
+
+                <p class="note">
+                    Paste your Google Forms, Google Drive, or other online mock test link.
+                </p>
+
+            </div>
 
             <button type="submit" id="uploadButton">
                 Upload PDF Files
             </button>
 
-            <p id="message" role="status"></p>
+            <p id="message" role="status" aria-live="polite"></p>
 
         </form>
 
@@ -156,7 +256,79 @@ const form = document.getElementById('uploadForm');
 const button = document.getElementById('uploadButton');
 const message = document.getElementById('message');
 
+const pdfSection = document.getElementById('pdfSection');
+const linkSection = document.getElementById('linkSection');
+
+const questionnaireInput = document.getElementById('questionnaire');
+const answerKeyInput = document.getElementById('answerKey');
+const testUrlInput = document.getElementById('testUrl');
+
 const bucket = 'mock-test-pdfs';
+
+let currentSubmissionType = 'pdf';
+
+// SWITCH SUBMISSION METHOD
+
+function updateSubmissionMethod() {
+
+    currentSubmissionType = document.querySelector(
+        'input[name="submissionType"]:checked'
+    ).value;
+
+    const isPDF = currentSubmissionType === 'pdf';
+
+    pdfSection.hidden = !isPDF;
+    linkSection.hidden = isPDF;
+
+    questionnaireInput.required = isPDF;
+    answerKeyInput.required = isPDF;
+    testUrlInput.required = !isPDF;
+
+    button.textContent = isPDF
+        ? 'Upload PDF Files'
+        : 'Submit Mock Test Link';
+
+    message.textContent = '';
+}
+
+document.querySelectorAll('input[name="submissionType"]').forEach(input => {
+    input.addEventListener('change', updateSubmissionMethod);
+});
+
+// CHECK PDF FILES
+
+function isValidPDF(file) {
+
+    return (
+        file &&
+        file.type === 'application/pdf' &&
+        file.name.toLowerCase().endsWith('.pdf')
+    );
+
+}
+
+// CHECK URL
+
+function isValidURL(value) {
+
+    try {
+
+        const url = new URL(value);
+
+        return (
+            url.protocol === 'https:' ||
+            url.protocol === 'http:'
+        );
+
+    } catch {
+
+        return false;
+
+    }
+
+}
+
+// FORM SUBMISSION
 
 form.addEventListener('submit', async (event) => {
 
@@ -164,33 +336,55 @@ form.addEventListener('submit', async (event) => {
 
     const title = document.getElementById('testTitle').value.trim();
 
-    const questionnaire =
-        document.getElementById('questionnaire').files[0];
+    const questionnaire = questionnaireInput.files[0];
+    const answerKey = answerKeyInput.files[0];
 
-    const answerKey =
-        document.getElementById('answerKey').files[0];
+    const testUrl = testUrlInput.value.trim();
 
-    if (!title || !questionnaire || !answerKey) {
-        message.textContent = 'Please complete all fields.';
+    if (!title) {
+        message.textContent = 'Please enter a mock test title.';
         return;
     }
 
-    if (
-        questionnaire.type !== 'application/pdf' ||
-        answerKey.type !== 'application/pdf' ||
-        !questionnaire.name.toLowerCase().endsWith('.pdf') ||
-        !answerKey.name.toLowerCase().endsWith('.pdf')
-    ) {
-        message.textContent = 'Please select PDF files only.';
-        return;
+    // VALIDATE PDF SUBMISSION
+
+    if (currentSubmissionType === 'pdf') {
+
+        if (!questionnaire || !answerKey) {
+            message.textContent = 'Please select both PDF files.';
+            return;
+        }
+
+        if (!isValidPDF(questionnaire) || !isValidPDF(answerKey)) {
+            message.textContent = 'Please select PDF files only.';
+            return;
+        }
+
+    }
+
+    // VALIDATE LINK SUBMISSION
+
+    if (currentSubmissionType === 'link') {
+
+        if (!testUrl) {
+            message.textContent = 'Please enter the mock test link.';
+            return;
+        }
+
+        if (!isValidURL(testUrl)) {
+            message.textContent = 'Please enter a valid HTTP or HTTPS link.';
+            return;
+        }
+
     }
 
     button.disabled = true;
-    button.textContent = 'Checking account...';
+    message.textContent = 'Checking account...';
 
     try {
 
         // CHECK LOGIN SESSION
+
         const { data: { session }, error: sessionError } =
             await supabase.auth.getSession();
 
@@ -201,6 +395,7 @@ form.addEventListener('submit', async (event) => {
         const user = session.user;
 
         // CHECK TEACHER OR DEVELOPER ACCESS
+
         const { data: profile, error: profileError } =
             await supabase
                 .from('profiles')
@@ -221,11 +416,43 @@ form.addEventListener('submit', async (event) => {
             throw new Error('Teacher access only.');
         }
 
-        // START UPLOAD
+        // LINK SUBMISSION
+
+        if (currentSubmissionType === 'link') {
+
+            button.textContent = 'Submitting Link...';
+
+            message.textContent = 'Please wait while your link is submitted.';
+
+            const { error: recordError } = await supabase
+                .from('mock_test_uploads')
+                .insert({
+                    teacher_id: user.id,
+                    title: title,
+                    submission_type: 'link',
+                    test_url: testUrl,
+                    questionnaire_path: null,
+                    answer_key_path: null,
+                    status: 'pending'
+                });
+
+            if (recordError) throw recordError;
+
+            message.textContent =
+                'Success! Your mock test link was submitted. It is now pending review.';
+
+            form.reset();
+            updateSubmissionMethod();
+
+            return;
+        }
+
+        // PDF SUBMISSION
+
         button.textContent = 'Uploading...';
 
         message.textContent =
-            'Please wait while your files are uploaded.';
+            'Please wait while your PDF files are uploaded.';
 
         const uploadId = crypto.randomUUID();
 
@@ -243,6 +470,7 @@ form.addEventListener('submit', async (event) => {
         try {
 
             // UPLOAD QUESTIONNAIRE
+
             const { error: questionError } =
                 await supabase.storage
                     .from(bucket)
@@ -256,6 +484,7 @@ form.addEventListener('submit', async (event) => {
             uploadedQuestionnaire = true;
 
             // UPLOAD ANSWER KEY
+
             const { error: answerError } =
                 await supabase.storage
                     .from(bucket)
@@ -268,13 +497,16 @@ form.addEventListener('submit', async (event) => {
 
             uploadedAnswerKey = true;
 
-            // SAVE MOCK TEST RECORD
+            // SAVE PDF RECORD
+
             const { error: recordError } =
                 await supabase
                     .from('mock_test_uploads')
                     .insert({
                         teacher_id: user.id,
                         title: title,
+                        submission_type: 'pdf',
+                        test_url: null,
                         questionnaire_path: questionnairePath,
                         answer_key_path: answerKeyPath,
                         status: 'pending'
@@ -286,10 +518,12 @@ form.addEventListener('submit', async (event) => {
                 'Success! Both PDFs were uploaded. Your mock test is pending review.';
 
             form.reset();
+            updateSubmissionMethod();
 
         } catch (error) {
 
-            // REMOVE FILES IF THE COMPLETE UPLOAD FAILS
+            // REMOVE FILES IF UPLOAD FAILS
+
             const paths = [];
 
             if (uploadedQuestionnaire) {
@@ -301,6 +535,7 @@ form.addEventListener('submit', async (event) => {
             }
 
             if (paths.length > 0) {
+
                 const { error: cleanupError } =
                     await supabase.storage
                         .from(bucket)
@@ -309,25 +544,36 @@ form.addEventListener('submit', async (event) => {
                 if (cleanupError) {
                     console.error('File cleanup failed:', cleanupError);
                 }
+
             }
 
             throw error;
+
         }
 
     } catch (error) {
 
-        console.error('Mock test upload error:', error);
+        console.error('Mock test submission error:', error);
 
-        message.textContent = 'Upload failed: ' + error.message;
+        message.textContent =
+            'Submission failed: ' + error.message;
 
     } finally {
 
         button.disabled = false;
-        button.textContent = 'Upload PDF Files';
+
+        button.textContent =
+            currentSubmissionType === 'pdf'
+                ? 'Upload PDF Files'
+                : 'Submit Mock Test Link';
 
     }
 
 });
+
+// INITIALIZE
+
+updateSubmissionMethod();
 
 </script>
 
