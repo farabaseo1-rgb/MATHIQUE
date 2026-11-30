@@ -10,74 +10,248 @@
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Poppins',sans-serif;background:#edf1e8;color:#354b3c;padding:30px}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:#edf1e8;
+    color:#354b3c;
+    padding:30px;
+}
+
 .container{max-width:1100px;margin:auto}
-.back-link{display:inline-block;color:#294b38;text-decoration:none;font-weight:600;margin-bottom:25px}
-.header{background:#294b38;color:#fffef8;padding:35px;border-radius:15px;margin-bottom:25px}
+
+.back-link{
+    display:inline-block;
+    color:#294b38;
+    text-decoration:none;
+    font-weight:600;
+    margin-bottom:25px;
+}
+
+.header{
+    background:#294b38;
+    color:#fffef8;
+    padding:35px;
+    border-radius:15px;
+    margin-bottom:25px;
+}
+
 .header h1{font-size:28px;margin-bottom:8px}
 .header p{color:#e5ecdf;font-size:14px}
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+
+.toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+}
+
 button{font-family:inherit;cursor:pointer}
-.add-button{background:#294b38;color:#fffef8;border:none;padding:12px 20px;border-radius:9px;font-weight:600}
+
+.add-button{
+    background:#294b38;
+    color:#fffef8;
+    border:none;
+    padding:12px 20px;
+    border-radius:9px;
+    font-weight:600;
+}
+
 .add-button:hover{background:#365a45}
+
 .week-list{display:flex;flex-direction:column;gap:18px}
-.week-card{background:#fffef8;border:1px solid #dce5d8;border-radius:14px;overflow:hidden}
-.week-heading{padding:22px 25px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-.week-info h2{color:#294b38;font-size:19px;margin-bottom:5px}
+
+.week-card{
+    background:#fffef8;
+    border:1px solid #dce5d8;
+    border-radius:14px;
+    overflow:hidden;
+}
+
+.week-heading{
+    padding:22px 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.week-info h2{
+    color:#294b38;
+    font-size:19px;
+    margin-bottom:5px;
+}
+
 .week-info p{color:#718675;font-size:13px}
-.week-actions,.lesson-actions{display:flex;gap:7px;flex-wrap:wrap}
-.small-button{border:none;border-radius:7px;padding:8px 12px;font-size:12px;font-weight:600}
+
+.week-actions,.lesson-actions{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+}
+
+.small-button{
+    border:none;
+    border-radius:7px;
+    padding:8px 12px;
+    font-size:12px;
+    font-weight:600;
+}
+
 .edit-button{background:#e6eddf;color:#294b38}
 .delete-button{background:#f5e3df;color:#963f35}
 .publish-button{background:#879b83;color:white}
 .unpublish-button{background:#e8efe5;color:#294b38}
-.view-button{background:#294b38;color:white;text-decoration:none;display:inline-block}
-.status{display:inline-block;font-size:11px;padding:5px 10px;border-radius:20px;margin-top:7px;font-weight:600}
+
+.view-button{
+    background:#294b38;
+    color:white;
+    text-decoration:none;
+    display:inline-block;
+    margin-top:9px;
+}
+
+.status{
+    display:inline-block;
+    font-size:11px;
+    padding:5px 10px;
+    border-radius:20px;
+    margin-top:7px;
+    font-weight:600;
+}
+
 .published{background:#e1eee0;color:#356443}
 .draft{background:#f4ecd9;color:#856b30}
+
 .lesson-area{padding:0 25px 25px}
-.lesson{background:#edf1e8;padding:17px;border-radius:10px;margin-top:12px;border-left:4px solid #718c78;display:flex;justify-content:space-between;align-items:center;gap:15px}
-.lesson h3{color:#294b38;font-size:15px;margin-bottom:5px}
-.lesson p{color:#68796b;font-size:13px;white-space:pre-wrap}
-.file-label{display:block;color:#486b50;font-size:12px;font-weight:600;margin-top:9px}
-.empty-message{text-align:center;padding:35px 15px;background:#fffef8;border-radius:12px;color:#718675}
-.message{margin-bottom:18px;font-size:13px;color:#294b38}
-.lesson-add{margin-top:15px;background:#e6eddf;color:#294b38;border:none;padding:10px 15px;border-radius:8px;font-weight:600;font-size:12px}
-.admin-notice{background:#e1eee0;color:#294b38;padding:13px 16px;border-radius:9px;margin-bottom:20px;font-size:13px}
-.teacher-label{display:inline-block;margin-top:8px;color:#718675;font-size:12px}
+
+.lesson{
+    background:#edf1e8;
+    padding:17px;
+    border-radius:10px;
+    margin-top:12px;
+    border-left:4px solid #718c78;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+}
+
+.lesson h3{
+    color:#294b38;
+    font-size:15px;
+    margin-bottom:5px;
+}
+
+.lesson p{
+    color:#68796b;
+    font-size:13px;
+    white-space:pre-wrap;
+}
+
+.file-label{
+    display:block;
+    color:#486b50;
+    font-size:12px;
+    font-weight:600;
+    margin-top:9px;
+}
+
+.empty-message{
+    text-align:center;
+    padding:35px 15px;
+    background:#fffef8;
+    border-radius:12px;
+    color:#718675;
+}
+
+.message{
+    margin-bottom:18px;
+    font-size:13px;
+    color:#294b38;
+}
+
+.lesson-add{
+    background:#e6eddf;
+    color:#294b38;
+    border:none;
+    padding:10px 15px;
+    border-radius:8px;
+    font-weight:600;
+    font-size:12px;
+}
+
+.upload-button{
+    background:#294b38;
+    color:#fffef8;
+    border:none;
+    padding:10px 15px;
+    border-radius:8px;
+    font-weight:600;
+    font-size:12px;
+}
+
+.admin-notice{
+    background:#e1eee0;
+    color:#294b38;
+    padding:13px 16px;
+    border-radius:9px;
+    margin-bottom:20px;
+    font-size:13px;
+}
+
+.teacher-label{
+    display:inline-block;
+    margin-top:8px;
+    color:#718675;
+    font-size:12px;
+}
+
+.lesson-buttons{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:15px;
+}
+
 @media(max-width:600px){
-body{padding:18px}
-.header{padding:25px}
-.header h1{font-size:23px}
-.week-heading{padding:18px}
-.lesson-area{padding:0 18px 20px}
-.lesson{align-items:flex-start;flex-direction:column}
+    body{padding:18px}
+    .header{padding:25px}
+    .header h1{font-size:23px}
+    .week-heading{padding:18px}
+    .lesson-area{padding:0 18px 20px}
+    .lesson{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <a class="back-link" href="dashboard.html">← Back to Dashboard</a>
 
 <div class="header">
-<h1>Learning Modules</h1>
-<p id="pageDescription">View and manage weekly mathematics lessons.</p>
+    <h1>Learning Modules</h1>
+    <p id="pageDescription">View and manage weekly mathematics lessons.</p>
 </div>
 
 <div id="adminNotice" class="admin-notice" hidden>
-Admin Preview: You can view all teachers' learning modules and lessons.
-Editing and management actions are disabled.
+    Admin Preview: You can view all teachers' learning modules and lessons.
+    Editing and management actions are disabled.
 </div>
 
 <div class="toolbar">
-<h2>Weekly Modules</h2>
-<button class="add-button" id="addWeekBtn">+ Add Week</button>
+    <h2>Weekly Modules</h2>
+    <button class="add-button" id="addWeekBtn">+ Add Week</button>
 </div>
 
 <p class="message" id="message"></p>
 <div class="week-list" id="weekList">Loading modules...</div>
+
 </div>
 
 <script type="module">
@@ -91,18 +265,17 @@ const pageDescription = document.getElementById('pageDescription');
 
 const BUCKET = 'learning-modules';
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
-
 const ALLOWED_EXTENSIONS = ['pdf','doc','docx','ppt','pptx'];
 
 let currentUser = null;
 let isAdmin = false;
 
-function showMessage(text) {
+function showMessage(text){
     message.textContent = text;
 }
 
-function escapeHTML(value = '') {
-    return String(value).replace(/[&<>"']/g, char => ({
+function escapeHTML(value = ''){
+    return String(value).replace(/[&<>"']/g,char => ({
         '&':'&amp;',
         '<':'&lt;',
         '>':'&gt;',
@@ -111,15 +284,15 @@ function escapeHTML(value = '') {
     })[char]);
 }
 
-function getExtension(filename) {
+function getExtension(filename){
     return filename.split('.').pop().toLowerCase();
 }
 
-async function initialize() {
-    try {
+async function initialize(){
+    try{
         const {data:{session},error} = await supabase.auth.getSession();
 
-        if(error || !session) {
+        if(error || !session){
             alert('Please log in first.');
             window.location.href = '../index.html';
             return;
@@ -133,7 +306,7 @@ async function initialize() {
             .eq('user_id',currentUser.id)
             .maybeSingle();
 
-        if(profileError || !profile) {
+        if(profileError || !profile){
             alert('Unable to verify your account.');
             window.location.href = '../index.html';
             return;
@@ -141,7 +314,7 @@ async function initialize() {
 
         const role = profile.role?.toLowerCase();
 
-        if(role !== 'admin' && role !== 'teacher') {
+        if(role !== 'admin' && role !== 'teacher'){
             alert('Access denied.');
             window.location.href = '../index.html';
             return;
@@ -149,7 +322,7 @@ async function initialize() {
 
         isAdmin = role === 'admin';
 
-        if(isAdmin) {
+        if(isAdmin){
             addWeekBtn.hidden = true;
             adminNotice.hidden = false;
             pageDescription.textContent =
@@ -158,13 +331,13 @@ async function initialize() {
 
         await loadModules();
 
-    } catch(error) {
+    }catch(error){
         console.error(error);
         weekList.textContent = 'Unable to initialize Learning Modules.';
     }
 }
 
-async function loadModules() {
+async function loadModules(){
     weekList.textContent = 'Loading modules...';
 
     let query = supabase
@@ -187,19 +360,19 @@ async function loadModules() {
             )
         `);
 
-    if(!isAdmin) {
+    if(!isAdmin){
         query = query.eq('teacher_id',currentUser.id);
     }
 
     const {data,error} = await query.order('week_number',{ascending:true});
 
-    if(error) {
+    if(error){
         console.error(error);
         weekList.textContent = 'Unable to load modules: ' + error.message;
         return;
     }
 
-    if(!data || data.length === 0) {
+    if(!data || data.length === 0){
         weekList.innerHTML = `
             <div class="empty-message">
                 <h3>No learning modules yet.</h3>
@@ -267,7 +440,7 @@ async function loadModules() {
         card.innerHTML = `
             <div class="week-heading">
                 <div class="week-info">
-                    <h2>Week ${module.week_number}: ${escapeHTML(module.title)}</h2>
+                    <h2>Week ${escapeHTML(module.week_number)}: ${escapeHTML(module.title)}</h2>
                     <p>${escapeHTML(module.description || 'No description added.')}</p>
                     <span class="status ${module.is_published ? 'published':'draft'}">
                         ${module.is_published ? 'Published':'Draft'}
@@ -280,13 +453,21 @@ async function loadModules() {
             <div class="lesson-area">
                 <h3>Lessons</h3>
                 <div class="lesson-list">${lessonHTML}</div>
+
                 ${isAdmin ? '' : `
-                    <button class="lesson-add" data-action="add-lesson">
-                        + Add Lesson
-                    </button>`}
+                    <div class="lesson-buttons">
+                        <button class="lesson-add" data-action="add-lesson">
+                            + Add Lesson
+                        </button>
+
+                        <button class="upload-button" data-action="upload-material">
+                            ↑ Upload Learning Material
+                        </button>
+                    </div>
+                `}
             </div>`;
 
-        if(!isAdmin) {
+        if(!isAdmin){
             card.querySelector('[data-action="edit-week"]')
                 .addEventListener('click',() => editWeek(module));
 
@@ -298,6 +479,9 @@ async function loadModules() {
 
             card.querySelector('[data-action="add-lesson"]')
                 .addEventListener('click',() => addLesson(module,lessons.length));
+
+            card.querySelector('[data-action="upload-material"]')
+                .addEventListener('click',() => uploadLesson(module,lessons.length));
 
             card.querySelectorAll('[data-action="edit-lesson"]')
                 .forEach(button => button.addEventListener('click',() => {
@@ -322,7 +506,7 @@ async function loadModules() {
     });
 }
 
-async function addWeek() {
+async function addWeek(){
     if(isAdmin) return;
 
     const title = prompt('Enter week title:');
@@ -330,7 +514,7 @@ async function addWeek() {
 
     const weekNumber = Number(prompt('Enter week number:'));
 
-    if(!Number.isInteger(weekNumber) || weekNumber < 1) {
+    if(!Number.isInteger(weekNumber) || weekNumber < 1){
         alert('Please enter a valid week number.');
         return;
     }
@@ -344,7 +528,7 @@ async function addWeek() {
         description:description.trim()
     });
 
-    if(error) {
+    if(error){
         alert('Could not add week: ' + error.message);
         return;
     }
@@ -353,7 +537,7 @@ async function addWeek() {
     await loadModules();
 }
 
-async function editWeek(module) {
+async function editWeek(module){
     if(isAdmin) return;
 
     const title = prompt('Edit week title:',module.title);
@@ -369,7 +553,7 @@ async function editWeek(module) {
         .eq('id',module.id)
         .eq('teacher_id',currentUser.id);
 
-    if(error) {
+    if(error){
         alert('Could not update week: ' + error.message);
         return;
     }
@@ -378,7 +562,7 @@ async function editWeek(module) {
     await loadModules();
 }
 
-async function deleteWeek(module) {
+async function deleteWeek(module){
     if(isAdmin) return;
 
     if(!confirm(`Delete Week ${module.week_number} and all its lessons?`)) return;
@@ -388,7 +572,7 @@ async function deleteWeek(module) {
         .eq('id',module.id)
         .eq('teacher_id',currentUser.id);
 
-    if(error) {
+    if(error){
         alert('Could not delete week: ' + error.message);
         return;
     }
@@ -397,7 +581,7 @@ async function deleteWeek(module) {
     await loadModules();
 }
 
-async function togglePublish(module) {
+async function togglePublish(module){
     if(isAdmin) return;
 
     const {error} = await supabase.from('modules')
@@ -405,7 +589,7 @@ async function togglePublish(module) {
         .eq('id',module.id)
         .eq('teacher_id',currentUser.id);
 
-    if(error) {
+    if(error){
         alert('Could not update publishing status: ' + error.message);
         return;
     }
@@ -414,7 +598,7 @@ async function togglePublish(module) {
     await loadModules();
 }
 
-async function addLesson(module,lessonCount) {
+async function addLesson(module,lessonCount){
     if(isAdmin) return;
 
     const title = prompt('Enter lesson title:');
@@ -422,25 +606,36 @@ async function addLesson(module,lessonCount) {
 
     const content = prompt('Enter lesson content or description:') || '';
 
+    await saveLesson(module,lessonCount,title,content,null);
+}
+
+async function uploadLesson(module,lessonCount){
+    if(isAdmin) return;
+
+    const title = prompt('Enter learning material title:');
+    if(!title || !title.trim()) return;
+
+    const content = prompt('Enter a short description:') || '';
+
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.pdf,.doc,.docx,.ppt,.pptx';
 
     input.addEventListener('change',async () => {
-        const file = input.files[0] || null;
+        const file = input.files[0];
 
-        if(file) {
-            const extension = getExtension(file.name);
+        if(!file) return;
 
-            if(!ALLOWED_EXTENSIONS.includes(extension)) {
-                alert('Only PDF, DOC, DOCX, PPT, and PPTX files are allowed.');
-                return;
-            }
+        const extension = getExtension(file.name);
 
-            if(file.size > MAX_FILE_SIZE) {
-                alert('File is too large. Maximum file size is 50 MB.');
-                return;
-            }
+        if(!ALLOWED_EXTENSIONS.includes(extension)){
+            alert('Only PDF, DOC, DOCX, PPT, and PPTX files are allowed.');
+            return;
+        }
+
+        if(file.size > MAX_FILE_SIZE){
+            alert('File is too large. Maximum file size is 50 MB.');
+            return;
         }
 
         await saveLesson(module,lessonCount,title,content,file);
@@ -449,7 +644,7 @@ async function addLesson(module,lessonCount) {
     input.click();
 }
 
-async function saveLesson(module,lessonCount,title,content,file) {
+async function saveLesson(module,lessonCount,title,content,file){
     showMessage('Saving lesson...');
 
     const {data:lesson,error} = await supabase
@@ -463,12 +658,12 @@ async function saveLesson(module,lessonCount,title,content,file) {
         .select('id')
         .single();
 
-    if(error) {
+    if(error){
         alert('Could not add lesson: ' + error.message);
         return;
     }
 
-    if(file) {
+    if(file){
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
         const filePath = `${currentUser.id}/${module.id}/${crypto.randomUUID()}_${safeName}`;
 
@@ -476,7 +671,7 @@ async function saveLesson(module,lessonCount,title,content,file) {
             .from(BUCKET)
             .upload(filePath,file,{upsert:false});
 
-        if(uploadError) {
+        if(uploadError){
             alert('Lesson was created, but file upload failed: ' + uploadError.message);
             showMessage('Lesson saved without its file.');
             await loadModules();
@@ -492,7 +687,7 @@ async function saveLesson(module,lessonCount,title,content,file) {
             })
             .eq('id',lesson.id);
 
-        if(updateError) {
+        if(updateError){
             alert('File uploaded, but lesson record could not be updated: ' + updateError.message);
             showMessage('Please contact the administrator before retrying.');
             await loadModules();
@@ -500,12 +695,15 @@ async function saveLesson(module,lessonCount,title,content,file) {
         }
     }
 
-    showMessage(file ? 'Lesson and material uploaded successfully!' : 'Lesson added successfully!');
+    showMessage(file
+        ? 'Lesson and material uploaded successfully!'
+        : 'Lesson added successfully!');
+
     await loadModules();
 }
 
-async function viewFile(lesson) {
-    if(!lesson.file_path) {
+async function viewFile(lesson){
+    if(!lesson.file_path){
         alert('No file attached to this lesson.');
         return;
     }
@@ -514,7 +712,7 @@ async function viewFile(lesson) {
         .from(BUCKET)
         .createSignedUrl(lesson.file_path,60);
 
-    if(error) {
+    if(error){
         alert('Could not open material: ' + error.message);
         return;
     }
@@ -522,7 +720,7 @@ async function viewFile(lesson) {
     window.open(data.signedUrl,'_blank','noopener,noreferrer');
 }
 
-async function editLesson(lesson) {
+async function editLesson(lesson){
     if(isAdmin) return;
 
     const title = prompt('Edit lesson title:',lesson.title);
@@ -537,7 +735,7 @@ async function editLesson(lesson) {
         })
         .eq('id',lesson.id);
 
-    if(error) {
+    if(error){
         alert('Could not update lesson: ' + error.message);
         return;
     }
@@ -546,7 +744,7 @@ async function editLesson(lesson) {
     await loadModules();
 }
 
-async function deleteLesson(lesson) {
+async function deleteLesson(lesson){
     if(isAdmin) return;
 
     if(!confirm(`Delete "${lesson.title}"?`)) return;
@@ -555,7 +753,7 @@ async function deleteLesson(lesson) {
         .delete()
         .eq('id',lesson.id);
 
-    if(error) {
+    if(error){
         alert('Could not delete lesson: ' + error.message);
         return;
     }
@@ -568,5 +766,6 @@ addWeekBtn.addEventListener('click',addWeek);
 
 initialize();
 </script>
+
 </body>
 </html>
