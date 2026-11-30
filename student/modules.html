@@ -35,10 +35,6 @@
             margin-bottom: 25px;
         }
 
-        .back-link:hover {
-            text-decoration: underline;
-        }
-
         .header {
             background: #294b38;
             color: #fffef8;
@@ -137,6 +133,37 @@
             white-space: pre-wrap;
         }
 
+        .file-label {
+            display: block;
+            color: #486b50;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .view-button {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 16px;
+            background: #294b38;
+            color: #fffef8;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .view-button:hover {
+            background: #42664d;
+        }
+
+        .view-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
         .message {
             background: #fffef8;
             border: 1px solid #dce5d8;
@@ -184,9 +211,8 @@
 
     <div class="header">
         <h1>Learning Modules</h1>
-        <p>
+        <p id="pageDescription">
             Explore the weekly lessons prepared by your mathematics teacher.
-            Select a week to view its lessons.
         </p>
     </div>
 
@@ -197,147 +223,345 @@
 </div>
 
 <script type="module">
-    import { supabase } from '../js/supabase.js';
 
-    const weekList = document.getElementById('weekList');
+import { supabase } from '../js/supabase.js';
 
-    function escapeHTML(value) {
-        return String(value ?? '').replace(/[&<>"']/g, character => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#039;'
-        })[character]);
-    }
+const weekList = document.getElementById('weekList');
+const pageDescription = document.getElementById('pageDescription');
 
-    async function loadModules() {
-        try {
-            const { data: sessionData, error: sessionError } =
-                await supabase.auth.getSession();
+const BUCKET = 'learning-modules';
 
-            if (sessionError) throw sessionError;
+const teacherNames = {
+    josephine: 'Josephine H. Lapuz',
+    maria: 'Maria Pauline B. Gonzales',
+    rochelle: 'Rochelle R. Carpio'
+};
 
-            const user = sessionData.session?.user;
+function escapeHTML(value = '') {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[character]);
+}
 
-            if (!user) {
-                window.location.href = '../index.html';
-                return;
-            }
+// LOAD STUDENT AND SELECTED TEACHER
 
-            const { data: profile, error: profileError } = await supabase
-                .from('profiles')
-                .select('role')
-                .eq('user_id', user.id)
-                .single();
+async function loadModules() {
 
-            if (profileError) throw profileError;
+    try {
 
-            if (profile.role !== 'student') {
-                weekList.innerHTML =
-                    '<div class="message">This page is for student accounts only.</div>';
-                return;
-            }
+        const {
+            data: { session },
+            error: sessionError
+        } = await supabase.auth.getSession();
 
-            const { data: modules, error: modulesError } = await supabase
-                .from('modules')
-                .select(`
-                    id,
-                    title,
-                    week_number,
-                    description,
-                    lessons (
-                        id,
-                        title,
-                        content,
-                        position
-                    )
-                `)
-                .eq('is_published', true)
-                .order('week_number', { ascending: true });
+        if (sessionError) throw sessionError;
 
-            if (modulesError) throw modulesError;
-
-            displayModules(modules || []);
-
-        } catch (error) {
-            console.error('Error loading modules:', error);
-
-            weekList.innerHTML = `
-                <div class="message">
-                    Unable to load learning modules.
-                    <br>
-                    Please try again later.
-                    <br><br>
-                    <small>${escapeHTML(error.message)}</small>
-                </div>
-            `;
-        }
-    }
-
-    function displayModules(modules) {
-        weekList.innerHTML = '';
-
-        if (modules.length === 0) {
-            weekList.innerHTML = `
-                <div class="message">
-                    No published learning modules yet.
-                    <br>
-                    Please check again later.
-                </div>
-            `;
+        if (!session) {
+            window.location.href = '../index.html';
             return;
         }
 
-        modules.forEach(module => {
-            const lessons = (module.lessons || []).sort(
-                (a, b) => (a.position || 0) - (b.position || 0)
-            );
+        const { data: profile, error: profileError } =
+            await supabase
+                .from('profiles')
+                .select('role')
+                .eq('user_id', session.user.id)
+                .single();
 
-            const card = document.createElement('div');
-            card.className = 'week-card';
+        if (profileError) throw profileError;
 
-            const lessonHTML = lessons.length > 0
-                ? lessons.map(lesson => `
-                    <div class="lesson">
-                        <h3>${escapeHTML(lesson.title)}</h3>
-                        <p>${escapeHTML(lesson.content || 'No lesson content provided yet.')}</p>
+        if (profile.role !== 'student') {
+            weekList.innerHTML =
+                '<div class="message">Student accounts only.</div>';
+            return;
+        }
+
+        // GET SELECTED TEACHER
+
+        const params = new URLSearchParams(window.location.search);
+        const teacher = params.get('teacher');
+
+        let query = supabase
+            .from('modules')
+            .select(`
+                id,
+                teacher_id,
+                title,
+                week_number,
+                description,
+                lessons (
+                    id,
+                    title,
+                    content,
+                    position,
+                    file_path,
+                    file_name,
+                    file_type
+                )
+            `)
+            .eq('is_published', true);
+
+        if (teacher) {
+
+            const teacherName = teacherNames[teacher];
+
+            if (!teacherName) {
+                throw new Error('Invalid teacher selection.');
+            }
+
+            const { data: teacherProfile, error: teacherError } =
+                await supabase
+                    .from('profiles')
+                    .select('user_id')
+                    .eq('full_name', teacherName)
+                    .eq('role', 'teacher')
+                    .maybeSingle();
+
+            if (teacherError) throw teacherError;
+
+            if (!teacherProfile) {
+                weekList.innerHTML = `
+                    <div class="message">
+                        Teacher profile not found.
                     </div>
-                `).join('')
-                : '<div class="message">No lessons added to this week yet.</div>';
+                `;
+                return;
+            }
 
-            card.innerHTML = `
-                <button class="week-button"
-                        type="button"
-                        aria-expanded="false"
-                        aria-controls="lessons-${escapeHTML(module.id)}">
-                    <div>
-                        <h2>Week ${escapeHTML(module.week_number)}: ${escapeHTML(module.title)}</h2>
-                        <p>${escapeHTML(module.description || 'View the lessons for this week')}</p>
-                    </div>
-                    <span class="arrow">⌄</span>
-                </button>
+            query = query.eq('teacher_id', teacherProfile.user_id);
 
-                <div class="lesson-list" id="lessons-${escapeHTML(module.id)}">
-                    ${lessonHTML}
-                </div>
-            `;
+            pageDescription.textContent =
+                'Learning materials prepared by ' + teacherName + '.';
+        }
 
-            const button = card.querySelector('.week-button');
-            const lessonList = card.querySelector('.lesson-list');
-
-            button.addEventListener('click', () => {
-                const isOpen = button.getAttribute('aria-expanded') === 'true';
-
-                button.setAttribute('aria-expanded', String(!isOpen));
-                lessonList.classList.toggle('open', !isOpen);
+        const { data: modules, error: modulesError } =
+            await query.order('week_number', {
+                ascending: true
             });
 
-            weekList.appendChild(card);
-        });
+        if (modulesError) throw modulesError;
+
+        displayModules(modules || []);
+
+    } catch (error) {
+
+        console.error('Learning Modules Error:', error);
+
+        weekList.innerHTML = `
+            <div class="message">
+                Unable to load learning modules.
+                <br><br>
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+    }
+}
+
+// DISPLAY MODULES AND LESSONS
+
+function displayModules(modules) {
+
+    weekList.innerHTML = '';
+
+    if (modules.length === 0) {
+
+        weekList.innerHTML = `
+            <div class="message">
+                <h3>No published learning modules yet.</h3>
+                <p>Please check again later.</p>
+            </div>
+        `;
+
+        return;
     }
 
-    loadModules();
+    modules.forEach(module => {
+
+        const lessons = (module.lessons || []).sort(
+            (a, b) => (a.position || 0) - (b.position || 0)
+        );
+
+        const card = document.createElement('div');
+        card.className = 'week-card';
+
+        const lessonHTML = lessons.length
+
+            ? lessons.map((lesson, index) => `
+
+                <div class="lesson">
+
+                    <h3>
+                        ${index + 1}. ${escapeHTML(lesson.title)}
+                    </h3>
+
+                    <p>${escapeHTML(
+                        lesson.content || 'No lesson content provided yet.'
+                    )}</p>
+
+                    ${lesson.file_path ? `
+
+                        <span class="file-label">
+                            📄 Attached Material:
+                            ${escapeHTML(lesson.file_name || 'Learning Material')}
+                        </span>
+
+                        <button
+                            type="button"
+                            class="view-button"
+                            data-action="view-file"
+                            data-id="${escapeHTML(lesson.id)}">
+
+                            View / Download Material
+
+                        </button>
+
+                    ` : ''}
+
+                </div>
+
+            `).join('')
+
+            : '<div class="message">No lessons added to this week yet.</div>';
+
+        card.innerHTML = `
+
+            <button
+                class="week-button"
+                type="button"
+                aria-expanded="false">
+
+                <div>
+                    <h2>
+                        Week ${escapeHTML(module.week_number)}:
+                        ${escapeHTML(module.title)}
+                    </h2>
+
+                    <p>
+                        ${escapeHTML(
+                            module.description ||
+                            'View the lessons for this week'
+                        )}
+                    </p>
+                </div>
+
+                <span class="arrow">⌄</span>
+
+            </button>
+
+            <div class="lesson-list">
+                ${lessonHTML}
+            </div>
+
+        `;
+
+        const button = card.querySelector('.week-button');
+        const lessonList = card.querySelector('.lesson-list');
+
+        button.addEventListener('click', () => {
+
+            const isOpen =
+                button.getAttribute('aria-expanded') === 'true';
+
+            button.setAttribute(
+                'aria-expanded',
+                String(!isOpen)
+            );
+
+            lessonList.classList.toggle('open', !isOpen);
+
+        });
+
+        // PDF VIEW BUTTON
+
+        card.querySelectorAll('[data-action="view-file"]')
+            .forEach(viewButton => {
+
+                viewButton.addEventListener('click', async () => {
+
+                    const lesson = lessons.find(
+                        item => item.id === viewButton.dataset.id
+                    );
+
+                    if (lesson) {
+                        await viewFile(lesson, viewButton);
+                    }
+
+                });
+
+            });
+
+        weekList.appendChild(card);
+
+    });
+
+}
+
+// OPEN FILE FROM SUPABASE STORAGE
+
+async function viewFile(lesson, button) {
+
+    if (!lesson.file_path) {
+        alert('No file attached to this lesson.');
+        return;
+    }
+
+    // Open a tab immediately to avoid popup blocking.
+    const newTab = window.open('about:blank', '_blank');
+
+    button.disabled = true;
+    button.textContent = 'Opening Material...';
+
+    try {
+
+        const { data, error } = await supabase.storage
+            .from(BUCKET)
+            .createSignedUrl(
+                lesson.file_path,
+                300
+            );
+
+        if (error) throw error;
+
+        if (!data || !data.signedUrl) {
+            throw new Error('Unable to generate PDF viewing link.');
+        }
+
+        if (newTab && !newTab.closed) {
+
+            newTab.location.href = data.signedUrl;
+
+        } else {
+
+            // Fallback if the browser blocks a new tab.
+            window.location.assign(data.signedUrl);
+
+        }
+
+    } catch (error) {
+
+        console.error('PDF Opening Error:', error);
+
+        if (newTab && !newTab.closed) {
+            newTab.close();
+        }
+
+        alert(
+            'Unable to open learning material: ' + error.message
+        );
+
+        button.disabled = false;
+        button.textContent = 'View / Download Material';
+
+    }
+
+}
+
+loadModules();
+
 </script>
 
 </body>
